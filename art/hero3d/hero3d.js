@@ -16,21 +16,24 @@ const TILT = THREE.MathUtils.degToRad(5.5), CAM_Z = 16.15;
 const SKY = 'rgb(51,155,202)';
 // x, y = frame center; h = frame height; minW = narrowest width that still shows the subject (for phones);
 // dx, dy, dh = slow slide and zoom over the shot; yaw = slow camera turn around the subject, in degrees (from, to).
-// One continuous shot, no cuts (cuts made people dizzy). The camera slowly swings back and forth around the fighters.
+// One continuous shot, no cuts (cuts made people dizzy) and no automatic camera swing.
 const SHOTS = [
-  {x: 0.25, y: -0.5, h: 3.0, minW: 3.4, dx: 0, dy: 0, dh: 0, t: Infinity, sway: 10, period: 40, wideH: 3.0, phoneX: -0.14},   // up to 10 degrees each way, 40 s per full swing
+  {x: 0.25, y: -0.5, h: 3.0, minW: 3.4, dx: 0, dy: 0, dh: 0, t: Infinity, wideH: 3.0, phoneX: -0.14},   // a still front view: no automatic camera swing
 ];
 const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
 
 export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} = {}) {
   // lighting, matched by eye and by measured colours to the original render (notes/references/hero-render.webp)
-  const L = {exp: 1.0, env: 1.5, sun: 2.2, fill: 3.2, sky: [1, .99, .93], ground: [.95, .9, .75], tint: [1, .97, .82],
-    vcGamma: 1.3, metal: .6, glass: 3, helmet: .3, shine: .12, bg: 2, bgLight: [.96, .99, 1]};   // far hills and clouds: cool white, like the render's sky
+  // a soft key light from the front and above-left (like the render's studio sun), a cool sky fill, and soft shadows that
+  // shape every face: the soil's front darkens under the grass lip, the grass edge rolls from light to shade, and gloss shows
+  const L = {exp: .95, env: .9, sun: 3.6, fill: 1.3, sky: [1, 1, .95], ground: [.8, .75, .6], tint: [1, .97, .82],
+    vcGamma: 1.0, metal: .6, glass: 5, helmet: .3, shine: .12, bg: 2.6, bgFill: 5, bgLight: [.96, .99, 1],
+    sunPos: [-3, 11, 5], sunCol: [1, 1, 1], shR: 8, shI: .65, front: 0, skin: [.85, .72, .5]};   // key from above-front-left, soft shadows at 65%; far hills and clouds: cool white
   const r = new THREE.WebGLRenderer({antialias: true, alpha: false, powerPreference: 'high-performance'});
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   r.toneMapping = THREE.NeutralToneMapping;   // Nomad: Neutral
   r.transmissionResolutionScale = 0.5;   // the slime's jelly refraction drawn at half size: same look, far less GPU work
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   box.appendChild(r.domElement);
 
   const scene = new THREE.Scene(); const sky = new THREE.Color(SKY); scene.background = sky;
@@ -42,7 +45,9 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
   Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 30});
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005;
   const fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);   // soft daylight fill: brightens colours without adding shine
-  scene.add(sun, sun.target, fill);
+  const front = new THREE.DirectionalLight(0xffffff, 0);   // a soft light from the camera side: lifts the front faces (soil, grass edge) without brightening the tops
+  front.position.set(0, 1.5, 10);
+  scene.add(sun, sun.target, fill, front);
 
   const [hdr, gltf] = await Promise.all([
     new RGBELoader().setDataType(THREE.FloatType).loadAsync(BASE + 'wooden_lounge_512.hdr'),
@@ -87,6 +92,8 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
   scene.add(gltf.scene);
   const applyLight = () => {
     r.toneMappingExposure = L.exp; sun.intensity = L.sun; scene.environmentIntensity = L.env;
+    sun.position.set(...L.sunPos); sun.color.setRGB(...L.sunCol); sun.shadow.radius = L.shR; sun.shadow.intensity = L.shI; sun.shadow.normalBias = .02; front.intensity = L.front || 0;
+    scene.traverse(o => { if (o.isMesh && (o.material.name === 'Material_0' || o.material.name === 'Material_13')) o.material.color.setRGB(...L.skin); });   // bunsoootchi's skin (head and ears): warm tan like the render
     fill.intensity = L.fill; fill.color.setRGB(...L.sky); fill.groundColor.setRGB(...L.ground);
     scene.traverse(o => { const m = o.isMesh && o.material, k = m && m.userData.envK; if (k) { if (m.envMap !== envTex) { m.envMap = envTex; m.needsUpdate = true; } m.envMapIntensity = L[k]; } });
   };
@@ -224,7 +231,7 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
 
   const draw = () => {
     r.toneMapping = THREE.NoToneMapping;
-    scene.environment = envBg; scene.environmentIntensity = L.env * L.bg; fill.intensity = L.fill * L.bg; fill.color.setRGB(...L.bgLight); fill.groundColor.setRGB(...L.bgLight);   // the far hills and clouds: brighter, like the render's daylit hills
+    scene.environment = envBg; scene.environmentIntensity = L.env * L.bg; fill.intensity = L.bgFill ?? L.fill * L.bg; fill.color.setRGB(...L.bgLight); fill.groundColor.setRGB(...L.bgLight);   // the far hills and clouds: brighter, like the render's daylit hills
     cam.layers.set(1); scene.background = sky; r.setRenderTarget(rtA); r.render(scene, cam);
     scene.environment = envTex; scene.environmentIntensity = L.env; fill.intensity = L.fill; fill.color.setRGB(...L.sky); fill.groundColor.setRGB(...L.ground);
     for (let i = 0; i < 3; i++) {

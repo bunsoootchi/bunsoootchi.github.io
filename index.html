@@ -127,7 +127,7 @@
 
   /* ================= 01 WHO I AM ================= */
   .scene { position: absolute; inset: 0; background: #BFE3F2; }
-  .scene canvas { display: block; filter: brightness(.9) contrast(1.17) saturate(.88); }   /* graded: deeper, more contrast, a little less saturated */
+  .scene canvas { display: block; filter: contrast(1.08) saturate(1.15); }   /* the light itself now gives the depth; a light grade keeps it crisp */
   .letter .pad { justify-content: center; }
   .scene-top { display: none; }
   .letter .hi { font: 400 clamp(24px, 4.6cqw, 40px)/1 "Gochi Hand", cursive; color: var(--green); }
@@ -356,6 +356,44 @@
   .sc-art .f-sign { margin: auto 0 0; align-self: flex-end; font: 700 clamp(10px, 1.45cqh, 12px)/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #B8322E; }
 
   /* short pages (small laptops) */
+  /* two-page view on short screens (phones held sideways, short laptop windows): type scales with the page height, and a text page that still runs long scrolls inside itself, under the bookmarks and above the footer */
+  @media (min-width: 761px) and (min-aspect-ratio: 801/1000) and (max-height: 820px) {
+    .h-l { font-size: clamp(24px, min(9.4cqw, 8.4cqh), 96px); }
+    .dek { font-size: clamp(14px, min(3.6cqw, 3.2cqh), 30px); }
+    .body { font-size: clamp(12.5px, min(2.35cqw, 2.6cqh), 19px); }
+    .contents-a h2 { font-size: clamp(30px, min(13cqw, 12cqh), 132px); }
+    .mag .m-h { font-size: clamp(20px, min(8.4cqw, 6.2cqh), 84px); }
+    .mag .m-dek { font-size: clamp(13px, min(2.9cqw, 2.3cqh), 22px); }
+    .mag .m-body { font-size: clamp(11.5px, min(2.15cqw, 1.95cqh), 16.5px); line-height: 1.5; }
+    .mag .m-pull { font-size: clamp(22px, min(9cqw, 7cqh), 84px); }
+    .pad, .side-l .pad, .side-r .pad, .mag .m-pad { bottom: calc(4.2cqh + 22px); padding-bottom: 1.5cqh; overflow-y: auto; overscroll-behavior: contain; }
+    .side-l .pad, .side-l .m-pad { padding-top: max(9cqh, 60px); }
+    .letter .pad, .contents-b .pad { justify-content: safe center; }
+    .lead .img { aspect-ratio: 16 / 6; }
+    .lead h3 { font-size: clamp(20px, min(5.4cqw, 5.2cqh), 48px); }
+    .lead .meta { margin-top: 1.4cqh; }
+    .toc a { grid-template-columns: clamp(36px, 6.6cqh, 92px) 1fr; padding: .6cqh 0; }
+    .toc h3 { font-size: clamp(14px, min(3.1cqw, 2.7cqh), 24px); }
+    .toc p { font-size: clamp(11px, min(1.95cqw, 1.75cqh), 15.5px); line-height: 1.3; }
+    .colophon a { padding: 1.8cqh 0; }
+    .colophon .v { font-size: clamp(14px, min(3.2cqw, 3.6cqh), 30px); overflow-wrap: normal; }
+    .pad.scrolls, .m-pad.scrolls { scrollbar-width: thin; scrollbar-color: rgba(21,23,42,.38) transparent; }
+    .mag.dark .m-pad.scrolls { scrollbar-color: rgba(255,255,255,.4) transparent; }
+    .scrolls:not(.at-end) { -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); mask-image: linear-gradient(#000 calc(100% - 32px), transparent); }
+  }
+  @media (min-width: 761px) and (min-aspect-ratio: 801/1000) and (max-height: 660px) {
+    .pad, .side-r .pad, .mag .m-pad, .feature .pad { padding-top: 6.5cqh; }
+    .side-l .pad, .side-l .m-pad { padding-top: max(6.5cqh, 60px); }
+    .mag .m-h { margin-bottom: 1.8cqh; }
+    .mag .m-dek { margin-bottom: 1.6cqh; padding-top: 1.4cqh; }
+    .mag .m-fig { margin-top: 2cqh; }
+    .letter .body, .letter .dek { line-height: 1.4; }
+    .mag .m-body { line-height: 1.42; }
+    .mag .m-body p { margin-bottom: .6em; }
+    .mag .cta { margin-top: 1.6cqh; }
+    .feature .dek { margin-bottom: 2cqh; }
+    .pull { margin: 1.4cqh 0; padding: 1cqh 0; }
+  }
   @container (max-height: 780px) { .feature .pad { padding-top: 9cqh; } .pull { margin: 2cqh 0; padding: 1.4cqh 0; } .folio-note { margin-top: 1.6cqh; padding-top: 1.4cqh; } }
 
   /* ================= PHONES: one page at a time ================= */
@@ -393,6 +431,15 @@
     .mag .m-fig .ph { min-height: 16cqh; }
     .mag .m-fig.strip .ph { padding: 1.4cqh 4%; }
     .mag .foot { left: 10cqw; right: 8cqw; }
+    .mag-sc .m-pull { font-size: clamp(40px, 14cqw, 64px); margin-top: 3.2cqh; }
+    /* short screens: a text page scrolls inside itself, between the bookmarks and the footer, so nothing ever sits on anything */
+    .pad, .side-l .pad, .side-r .pad, .mag .m-pad { top: 58px; bottom: calc(4.2cqh + 26px); padding-top: max(8px, calc(12cqh - 58px)); padding-bottom: 2cqh; overflow-y: auto; overscroll-behavior: contain; }
+    .mag .m-pad { padding-top: max(8px, calc(11cqh - 58px)); }
+    .letter .pad { padding-top: calc(45cqh - 58px); }
+    .pad.scrolls, .m-pad.scrolls { touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgba(21,23,42,.38) transparent; }
+    .mag.dark .m-pad.scrolls { scrollbar-color: rgba(255,255,255,.4) transparent; }
+    .scrolls:not(.at-end) { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
+    .foot, .side-l .foot, .side-r .foot, .mag .foot { right: 104px; }   /* clear of the page-turn corner */
     .fp-art .fp-key { columns: 2; }
     .pull { margin: 3cqh 0; }
     .colophon a { grid-template-columns: 1fr auto; }
@@ -425,9 +472,6 @@
     .sc-art .ph-intro { bottom: 7cqh; right: auto; max-width: 76cqw; padding: 12px 16px 14px; background: var(--ink); color: #fff; border-radius: 3px; rotate: -2.5deg; }
     .sc-art .ph-intro .pi-d { color: #C9CEE0; }
     .ph-intro .pi-d .redact { background: #C9CEE0 !important; color: transparent; border-radius: 2px; }
-    /* the art wall: a gallery label under the pieces */
-    .art-b .mosaic { bottom: 20cqh; }
-    .art-b .ph-intro { bottom: 5cqh; }
     .kb-stage { gap: 4cqh; padding: 24cqh 5cqw 7cqh; }
     .kb-phone { height: min(44cqh, 100cqw); }
     .kb-fg.l { height: 39%; right: 80%; } .kb-fg.r { height: 37%; left: 80%; } .kb-peek { height: 20%; }
@@ -445,6 +489,26 @@
     .toc a { grid-template-columns: 50px 1fr; padding: .7cqh 0; }
     .toc h3 { font-size: 16.5px; }
     .toc p { font-size: 12.5px; line-height: 1.3; margin-top: 2px; }
+    /* short phones (Fold cover, Duo, wide Pura): smaller type so each text page fits without scrolling */
+    .h-l { font-size: clamp(28px, min(9.4cqw, 7.2cqh), 96px); }
+    .feature h2 { margin-bottom: 2cqh; }
+    .feature .dek, .kb-text .dek { font-size: 16px; line-height: 1.38; margin-bottom: 2.2cqh; }
+    .pull { margin: 2cqh 0; padding: 1.6cqh 0 0; font-size: clamp(19px, 3.6cqh, 26px); }
+    .folio-note { margin-top: 1.6cqh; padding-top: 1.4cqh; }
+    .folio-note img { width: 28px; height: 28px; }
+    .badge img { height: 40px; } .badge.gp img { height: calc(40px * 1.488); margin: calc(40px * -.244); }
+    .cta { padding: 11px 0; }
+    .letter .scene-top { height: 36cqh; }
+    .letter .pad { padding-top: calc(38cqh - 58px); }
+    .letter h1 img { width: 50cqw; margin: 0 0 1.4cqh -1cqw; }
+    .letter .dek { font-size: 16px; line-height: 1.36; }
+    .letter .rule { margin: 1.6cqh 0; }
+    .letter .body { font-size: 14.5px; line-height: 1.45; }
+    .letter .cta { margin-top: 1cqh; }
+    .mag .m-h { font-size: clamp(24px, min(8.6cqw, 5.4cqh), 40px); }
+    .mag .m-dek { font-size: 15px; }
+    .mag .m-body { font-size: 13.5px; line-height: 1.44; }
+    .contents-a h2 { font-size: clamp(40px, min(13cqw, 11cqh), 96px); }
   }
 </style>
 </head>
@@ -488,7 +552,7 @@
   <section class="page contents-a" aria-label="What I made">
     <div class="pad">
       <h2 class="h-xl">What I&nbsp;made</h2>
-      <p class="dek">Everything bunsoootchi has made so far: apps, games, digital goodies, and themes.</p>
+      <p class="dek">Everything I’ve made so far: apps, games, digital goodies, and themes.</p>
       <a class="lead" href="#performatively">
         <div class="img"><img src="./art/cards/performatively.webp" alt="" loading="lazy"><span class="num">01</span></div>
         <div class="meta"><h3>Performatively</h3><span class="pg">p. 05</span>
@@ -526,7 +590,7 @@
   <section class="page feature" aria-label="Performatively">
     <div class="pad">
       <h2 class="h-l">Let the world know what you're reading.</h2>
-      <p class="dek">Bunsoootchi’s Performatively is an e-reader for the Galaxy Z Fold 8: the book stays on the big inner screen while its cover sits on the outside for the whole train to see.</p>
+      <p class="dek">Performatively is an e-reader for the Galaxy Z Fold 8, with the book inside and its cover on the outside for the whole train to see.</p>
       <p class="pull">Reading was always cool. Now it's visible.</p>
       <div class="badges">
         <a class="badge gp" href="https://play.google.com/store/apps/details?id=com.bunsoootchi.performatively" target="_blank" rel="noopener"><img src="./performatively/img/google-play-badge.png" alt="Get it on Google Play"></a>
@@ -623,8 +687,8 @@
   <section class="page mag mag-wd" aria-label="Weddingotchi">
     <div class="m-pad">
       <h2 class="m-h">Marry your Tamagotchi to a character you drew.</h2>
-      <p class="m-dek">Bunsoootchi’s Weddingotchi lets Tamagotchi Meets and On owners marry their Tama to a character they drew themselves, over Bluetooth, from a Chrome tab.</p>
-      <div class="m-body"><p>Getting a custom character onto a Tamagotchi Meets or On usually takes a Windows PC or a phone app. Weddingotchi needs neither. Artists draw their character onto a pose template in any art app, upload the drawing, and check a preview before anything reaches the toy.</p><p>From there, an adult Tama heads out on a Visit and comes home married. Marry Character mixes the drawing’s genes into the family, while Get Character lets a baby grow up into the drawing itself. Fixed Color keeps the artist’s palette after the wedding, and accessories can sit in front of the character or behind.</p><p>Weddingotchi is free and runs in Chrome or Edge on Mac, Windows, and Android, with an export for MyMeets on Windows. Bunsoootchi thanks MyMeets, the Hexmate team, and MixingMeets in the credits.</p></div>
+      <p class="m-dek">Weddingotchi lets Tamagotchi Meets and On owners marry their Tama to a character they drew themselves, over Bluetooth, from a Chrome tab.</p>
+      <div class="m-body"><p>Getting a custom character onto a Tamagotchi Meets or On usually takes a Windows PC or a phone app. Weddingotchi needs neither. Artists draw their character onto a pose template in any art app, upload the drawing, and check a preview before anything reaches the toy.</p><p>From there, an adult Tama heads out on a Visit and comes home married. Marry Character mixes the drawing’s genes into the family, while Get Character lets a baby grow up into the drawing itself. Fixed Color keeps the artist’s palette after the wedding, and accessories can sit in front of the character or behind.</p><p>Weddingotchi is free and runs in Chrome or Edge on Mac, Windows, and Android, with an export for MyMeets on Windows. MyMeets, the Hexmate team, and MixingMeets all get a thank-you in the credits.</p></div>
       <a class="cta" href="https://ko-fi.com/s/abc64b288d" target="_blank" rel="noopener">Visit the Weddingotchi page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       
     </div>
@@ -641,17 +705,15 @@
   <section class="page m-photo fb-art" aria-label="FurBLE Plus">
     <div class="ph-intro" aria-hidden="true"><p class="pi-n">FurBLE Plus</p><p class="pi-d">FurBLE Plus controls a Furby Connect over Bluetooth, straight from Chrome.</p></div>
     <div class="bleed"><img src="book/img/furble-furbys.webp" width="1800" height="1012" alt="Three Furby Connects with their eyes lit up" loading="lazy"></div>
-    <p class="ph-cap">Bunsoootchi’s Furby gang.</p>
+    <p class="ph-cap">My Furby gang.</p>
   </section>
   <!-- 14: FurBLE Plus, story -->
   <section class="page mag mag-fb" aria-label="FurBLE Plus story">
     <div class="m-pad">
       <h2 class="m-h">Control your Furby Connect from Chrome.</h2>
-      <p class="m-dek">FurBLE Plus, a web app by bunsoootchi, puts a Furby Connect under the control of a Chrome tab, no official app required.</p>
-      <div class="m-body"><p>The headline feature is music. FurBLE Plus comes with song packs that get a Furby Connect singing pop hits, from Call Me Maybe and Party Rock to Gangnam Style. Beyond the songs sit buttons for voices, dancing, a birthday song, Pirate and Ninja dreams, and do-re-mi notes for anyone who wants to compose.</p><p>For tinkerers, FurBLE Plus changes the antenna color, runs eye and sensor tests, and uploads DLC packs such as Orks, Science, and Daleks. The one house rule: reset the Furby before every upload by turning the toy upside down and holding its tongue and tail for ten seconds.</p><p>FurBLE Plus works in Chrome on Android and on computers. iPhone isn’t supported.</p></div>
+      <p class="m-dek">FurBLE Plus is a web app that puts a Furby Connect under the control of a Chrome tab, no official app required.</p>
+      <div class="m-body"><p>FurBLE Plus comes with song packs that get a Furby Connect singing pop hits, from Call Me Maybe and Party Rock to Gangnam Style. Beyond the songs sit buttons for voices, dancing, a birthday song, Pirate and Ninja dreams, and do-re-mi notes for anyone who wants to compose.</p><p>For tinkerers, FurBLE Plus changes the antenna color, runs eye and sensor tests, and uploads DLC packs such as Orks, Science, and Daleks. The one house rule: reset the Furby before every upload by turning the toy upside down and holding its tongue and tail for ten seconds.</p><p>FurBLE Plus works in Chrome on Android and on computers. iPhone isn’t supported.</p></div>
       <a class="cta" href="https://bunsoootchi.github.io/furble/" target="_blank" rel="noopener">Visit the FurBLE Plus page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
-      <blockquote class="m-pull">“The headline feature is music.”</blockquote>
-      
     </div>
     <div class="foot"><span>14</span><span>FurBLE Plus</span></div>
   </section>
@@ -660,7 +722,7 @@
   <section class="page mag mag-fp" aria-label="Paradise faceplates">
     <div class="m-pad">
       <h2 class="m-h">New faces for your Tamagotchi Paradise.</h2>
-      <p class="m-dek">Bunsoootchi’s printable faceplates give the Tamagotchi Paradise a whole new face, made at home on an ordinary printer.</p>
+      <p class="m-dek">The Paradise faceplates give the Tamagotchi Paradise a whole new face, made at home on an ordinary printer.</p>
       <div class="m-body"><p>The Paradise faceplates pack covers a lot of ground: a pixel galaxy, a beach scene, a Halloween party, a retro UFO, a pastel sky, and a legendary monster, among others.</p><p>The faceplates arrive as digital files instead of a parcel. Owners drop each design into a document app, size it to 4.7 cm wide, which is the width that fits the Paradise, and print.</p></div>
       <a class="cta" href="https://ko-fi.com/s/458d6fbcbe" target="_blank" rel="noopener">Visit the faceplates page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       <figure class="m-fig"><div class="ph"><img src="book/img/faceplates-photo.webp" width="1007" height="777" alt="A starry printed faceplate on a pink Tamagotchi Paradise" loading="lazy"></div><figcaption class="cap">A printed faceplate on a Tamagotchi Paradise.</figcaption></figure>
@@ -695,7 +757,7 @@
   <section class="page mag mag-rr dark" aria-label="RoundedRaff">
     <div class="m-pad">
       <h2 class="m-h">A rounded theme for the Xteink X4.</h2>
-      <p class="m-dek">RoundedRaff, bunsoootchi’s theme for CrossPoint, gives the Xteink X4 e-reader a softer, rounder look.</p>
+      <p class="m-dek">RoundedRaff is a theme for CrossPoint that gives the Xteink X4 e-reader a softer, rounder look.</p>
       <div class="m-body"><p>The design starts on the home screen, where RoundedRaff puts the cover of the current book front and center beside soft rounded buttons. The same look runs through settings, recent books, and the file browser. Underneath, nothing changes: RoundedRaff is built on the official CrossPoint code and only touches the visuals.</p><p>RoundedRaff is now officially part of CrossPoint. X4 owners can flash the latest version from crosspointreader.com and switch to RoundedRaff under Settings, UI Theme.</p></div>
       <a class="cta" href="https://ko-fi.com/s/4d63b4fb76" target="_blank" rel="noopener">Visit the RoundedRaff page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       <figure class="m-fig"><div class="ph"><img src="book/img/rr-wall.webp" width="1800" height="1610" alt="A wall of RoundedRaff screens" loading="lazy"></div><figcaption class="cap">Home, settings, recent books, and the file browser.</figcaption></figure>
@@ -707,8 +769,8 @@
   <section class="page mag mag-sc" aria-label="Secret project">
     <div class="m-pad">
       <h2 class="m-h">Shh, it's a secret.</h2>
-      <p class="m-dek">Bunsoootchi’s next project is still under wraps, filed away as Case No. 0026.</p>
-      <div class="m-body"><p>Details are scarce. The new project is a tiny thing for some people, it’s due sometime soon, and in bunsoootchi’s words, the project will be “so so very cute.”</p><p>Anyone hoping to hear first should follow bunsoootchi on Ko-fi and Instagram, where the reveal lands before anywhere else.</p></div>
+      <p class="m-dek">My next project is still under wraps, filed away as Case No. 0026.</p>
+      <div class="m-body"><p>Details are scarce. The new project is a tiny thing for some people, and it’s due sometime soon.</p><p>Anyone hoping to hear first should follow me on Ko-fi and Instagram, where the reveal lands before anywhere else.</p></div>
       <a class="cta" href="./secret/">Visit the Secret project page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       <blockquote class="m-pull">“It will be so so very cute.”</blockquote>
     </div>
@@ -736,14 +798,13 @@
   <section class="page art-a" aria-label="Making art">
     <div class="pad">
       <h2 class="h-xl">Making art</h2>
-      <p class="dek">Bunsoootchi’s small, quirky, and cozy handmade pieces, with new ones posted on Instagram.</p>
+      <p class="dek">My small, quirky, and cozy handmade pieces, with new ones posted on Instagram.</p>
       <a class="art-feature" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Kyutichi doodle, on Instagram"><img src="book/img/kyutichi.webp" width="1400" height="1400" alt="" loading="lazy"></a>
     </div>
     <div class="foot"><span>21</span><span>Making art</span></div>
   </section>
   <!-- 22: art spread: every piece whole, never bigger than its real size; the script lays the rows out to fill the page -->
   <section class="page art-b" aria-label="More art">
-    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Making art</p><p class="pi-d">Paintings, needle felting, 3D prints, and the odd Furby repair.</p></div>
     <div class="mosaic">
       <a class="tile panel" style="background:#E4E2F6" data-k="ghost" data-w="599" data-h="599" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Ghost in a starry sky, on Instagram"><img src="./art/cosmic-ghost.webp" alt="" loading="lazy"></a>
       <a class="tile" data-k="furbys" data-w="700" data-h="384" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="My Furby collection, on Instagram"><img src="./art/furby-collection.webp" alt="" loading="lazy"></a>
@@ -764,11 +825,11 @@
   <section class="page contact" aria-label="Contact me">
     <div class="pad">
       <h2 class="h-xl">Contact me</h2>
-      <p class="dek">Bug reports, questions, and hellos all reach bunsoootchi here.</p>
+      <p class="dek">Bug reports, questions, and hellos all reach me here.</p>
       <ul class="colophon">
         <li><a href="mailto:bunsoootchi@gmail.com"><span class="label">Email</span><span class="v">bunsoootchi@gmail.com</span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
         <li><a href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener"><span class="label">Instagram</span><span class="v">@bunsoootchi</span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
-        <li><a href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener"><span class="label">Ko-fi</span><span class="v">Support on Ko-fi<small>Tips help bunsoootchi keep making things.</small></span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
+        <li><a href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener"><span class="label">Ko-fi</span><span class="v">Support on Ko-fi<small>Tips help me keep making things.</small></span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
       </ul>
     </div>
     <div class="foot"><span>23</span><span>Contact me</span></div>
@@ -804,7 +865,7 @@ let C = null;     // the page that is curling right now
 const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.setAttribute('aria-hidden', 'true');
 // one page at a time: the 3D scene sits on top of the intro, so the first page is never only the scene
 // one page at a time: spreads whose words sit on the left show their main picture first
-const VISUAL_FIRST = [3, 5, 7, 9, 10];
+const VISUAL_FIRST = [3, 5, 7, 9];
 let phoneSeq = null;
 const seq = () => {
   if (mode === 'two') return pages;
@@ -822,7 +883,18 @@ function show(slot, page) {
   if (!page) { slot.replaceChildren(); return; }
   ensureArt(page);
   if (slot.firstElementChild !== page) slot.replaceChildren(page);
+  requestAnimationFrame(() => markScroll(page));
 }
+// a text page taller than the screen scrolls inside itself (phones and short screens); only then does it take vertical swipes
+function markScroll(page) {
+  page.querySelectorAll('.pad, .m-pad').forEach(el => {
+    el.classList.toggle('scrolls', getComputedStyle(el).overflowY === 'auto' && el.scrollHeight > el.clientHeight + 14);   // under 14px is only the bottom padding: the text fits
+    el.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 2);
+    if (!el.dataset.sw) { el.dataset.sw = 1; el.addEventListener('scroll', () => el.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 2), {passive: true}); }
+  });
+}
+addEventListener('resize', () => pages.forEach(p => { if (p.isConnected) markScroll(p); }));
+document.fonts && document.fonts.ready.then(() => pages.forEach(p => { if (p.isConnected) markScroll(p); }));
 function settle() {
   if (mode === 'two') { show(slotL, pages[2 * cur]); show(slotR, pages[2 * cur + 1]); }
   else { show(slotR, seq()[cur]); slotL.replaceChildren(); }
@@ -1098,7 +1170,7 @@ const endDrag = e => {
   if (!drag || (e && e.pointerId !== drag.id)) return;
   const d = drag; drag = null; dragging = false;
   setTimeout(() => swallow = false, 0);
-  if (d.vertical && e) { const dy = e.clientY - d.y0; if (Math.abs(dy) > 50) (dy < 0 ? next : prev)(); return; }
+  if (d.vertical && e) { if (e.type !== 'pointerup') return; const dy = e.clientY - d.y0; if (Math.abs(dy) > 50) (dy < 0 ? next : prev)(); return; }
   if (!d.c) return;
   const c = d.c; let v = 0;
   if (d.hist.length > 1) { const a = d.hist[0], b = d.hist[d.hist.length - 1]; v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); }
@@ -1115,6 +1187,8 @@ book.addEventListener('dragstart', e => e.preventDefault());
 /* ---------- wheel, keys, corner, bookmarks, in-page links ---------- */
 let wheelSum = 0, wheelLock = 0;
 addEventListener('wheel', e => {
+  const sc = e.target.closest && e.target.closest('.scrolls');
+  if (sc && !C && Math.abs(e.deltaY) >= Math.abs(e.deltaX) && (e.deltaY > 0 ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1 : sc.scrollTop > 0)) { wheelSum = 0; return; }
   e.preventDefault();
   const now = performance.now(); if ((C && C.kind !== 'peel') || now < wheelLock) return;
   wheelSum += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -1251,7 +1325,7 @@ function searchArt(it, W, H, g, D) {
 function layoutArt() {
   const pg = pages.find(p => p.classList.contains('art-b')); if (!pg) return;
   const tiles = [...pg.querySelectorAll('.mosaic .tile')];
-  const W = mode === 'two' ? innerWidth / 2 : innerWidth, H = mode === 'two' ? innerHeight : Math.round(innerHeight * .8), g = mode === 'two' ? 6 : 4;
+  const W = mode === 'two' ? innerWidth / 2 : innerWidth, H = innerHeight, g = mode === 'two' ? 6 : 4;
   const D = Math.min(2, Math.max(1, devicePixelRatio || 1));
   const it = tiles.map(el => ({el, k: el.dataset.k, w: +el.dataset.w, h: +el.dataset.h, ar: el.dataset.k === 'more' ? 1 : +el.dataset.w / +el.dataset.h, cap: !!el.querySelector('.cap')}));
   const n = it.length;
@@ -1304,7 +1378,7 @@ single.addEventListener('change', () => startAt(spreadOf(cur)));
 addEventListener('resize', () => { if (C && C.kind === 'peel') { const old = C; C = null; finish(old, false); } });
 startAt(ids.indexOf(location.hash.slice(1)));
 
-import('./art/hero3d/hero3d.js?v=32').then(({startHero}) => startHero(sceneBox, {raise: () => 0})).catch(() => {});
+import('./art/hero3d/hero3d.js?v=34').then(({startHero}) => startHero(sceneBox, {raise: () => 0})).catch(() => {});
 </script>
 </body>
 </html>
