@@ -23,9 +23,12 @@ const SHOTS = [
 const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
 
 export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} = {}) {
+  // lighting, matched by eye and by measured colours to the original render (notes/references/hero-render.webp)
+  const L = {exp: 1.0, env: 1.5, sun: 2.2, fill: 3.2, sky: [1, .99, .93], ground: [.95, .9, .75], tint: [1, .97, .82],
+    vcGamma: 1.3, metal: .6, glass: 3, helmet: .3, shine: .12, bg: 2, bgLight: [.96, .99, 1]};   // far hills and clouds: cool white, like the render's sky
   const r = new THREE.WebGLRenderer({antialias: true, alpha: false, powerPreference: 'high-performance'});
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.8147;   // Nomad: Neutral, exposure 0.8147
+  r.toneMapping = THREE.NeutralToneMapping;   // Nomad: Neutral
   r.transmissionResolutionScale = 0.5;   // the slime's jelly refraction drawn at half size: same look, far less GPU work
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   box.appendChild(r.domElement);
@@ -34,40 +37,60 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   cam.rotation.set(-TILT, THREE.MathUtils.degToRad(-0.27), 0, 'YXZ');
 
-  const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(0.95, 0.85, 0.63, THREE.LinearSRGBColorSpace), 2);
+  const sun = new THREE.DirectionalLight(0xffffff, 2);   // plain white daylight (a warm sun turned the whole scene yellow)
   sun.position.set(0, 10, 0); sun.castShadow = true;
   Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 30});
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005;
-  scene.add(sun, sun.target);
+  const fill = new THREE.HemisphereLight(0xffffff, 0xffffff, 0);   // soft daylight fill: brightens colours without adding shine
+  scene.add(sun, sun.target, fill);
 
   const [hdr, gltf] = await Promise.all([
-    new RGBELoader().loadAsync(BASE + 'wooden_lounge_512.hdr'),
+    new RGBELoader().setDataType(THREE.FloatType).loadAsync(BASE + 'wooden_lounge_512.hdr'),
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(BASE + 'scene.glb?v=2')]);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
-  const pm = new THREE.PMREMGenerator(r);
-  scene.environment = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose();
-  scene.environmentIntensity = 3;                                      // raised from Nomad's 0.6304: three.js has no SSGI bounce light
+  // the room in this light map is warm wood: keep its brightness but drop its colour, so the models keep their real colours
+  const raw = hdr.image.data.slice();
+  const envFrom = (sat, tint = [1, 1, 1]) => { const px = hdr.image.data; for (let i = 0; i < px.length; i += 4) { const l = .2126 * raw[i] + .7152 * raw[i + 1] + .0722 * raw[i + 2]; for (let k = 0; k < 3; k++) px[i + k] = (l + (raw[i + k] - l) * sat) * tint[k]; } hdr.needsUpdate = true;
+    const pm = new THREE.PMREMGenerator(r); const t = pm.fromEquirectangular(hdr).texture; pm.dispose(); return t; };
+  let envTex = envFrom(0, L.tint), envBg = envFrom(0, L.bgLight);
+  scene.environment = envTex;
+  hdr.dispose();
   scene.environmentRotation.y = THREE.MathUtils.degToRad(89.09);      // Nomad environment rotation
 
   const box3 = new THREE.Box3();
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
+    // Nomad stores its painted colours brighter than three.js reads them (they came out washed out and grey): decode them
+    const vc = o.geometry.attributes.color;
+    if (vc && !o.geometry.userData.srgbFixed) {
+      const out = new Float32Array(vc.count * 3);   // float, so dark colours don't band
+      for (let i = 0; i < vc.count; i++) { const g = L.vcGamma; out[3 * i] = vc.getX(i) ** g; out[3 * i + 1] = vc.getY(i) ** g; out[3 * i + 2] = vc.getZ(i) ** g; }
+      o.geometry.setAttribute('color', new THREE.BufferAttribute(out, 3)); o.geometry.userData.srgbFixed = true;
+    }
     if (o.material && o.material.name === 'Material_27') {             // helmet: thin clear glass, keeps the face sharp
       o.material = new THREE.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.02,
-        metalness: 0, clearcoat: 1, clearcoatRoughness: 0, ior: 1.45, specularIntensity: 1, envMapIntensity: 0.4, depthWrite: false});   // weaker room reflection
+        metalness: 0, clearcoat: 1, clearcoatRoughness: 0, ior: 1.45, specularIntensity: 1, depthWrite: false, name: 'helmet', userData: {envK: 'helmet'}});   // weak room reflection
       o.castShadow = false; o.renderOrder = 10;
       // shine: a copy that only adds reflections on top (black base + additive = highlights only)
       const shine = new THREE.Mesh(o.geometry, new THREE.MeshPhysicalMaterial({color: 0x000000, roughness: 0.15, metalness: 0,
-        clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 0.15, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+        clearcoat: 1, clearcoatRoughness: 0.15, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, name: 'shine', userData: {envK: 'shine'}}));
       shine.renderOrder = 11; o.add(shine);
     }
     if (o.material && (o.material.name === 'Material_30' || o.material.name === 'Material_31')) {   // slime's eye: keep the shine, hide the room
       o.material = o.material.clone(); o.material.envMapIntensity = 0.4; o.material.roughness = Math.max(o.material.roughness, 0.15);
     }
-    box3.setFromObject(o); if (box3.max.z < -2) o.layers.set(1);       // mountains and clouds: drawn blurred (depth of field)
+    const m = o.material, eye = m.name === 'Material_30' || m.name === 'Material_31';
+    if (!m.userData.envK && !eye) { if (m.transmission > 0) m.userData.envK = 'glass'; else if (m.metalness > .3) m.userData.envK = 'metal'; }   // shiny parts: softer reflections
+    box3.setFromObject(o); if (box3.max.z < -2) o.layers.set(1);   // mountains and clouds: drawn blurred (depth of field)
   });
   scene.add(gltf.scene);
+  const applyLight = () => {
+    r.toneMappingExposure = L.exp; sun.intensity = L.sun; scene.environmentIntensity = L.env;
+    fill.intensity = L.fill; fill.color.setRGB(...L.sky); fill.groundColor.setRGB(...L.ground);
+    scene.traverse(o => { const m = o.isMesh && o.material, k = m && m.userData.envK; if (k) { if (m.envMap !== envTex) { m.envMap = envTex; m.needsUpdate = true; } m.envMapIntensity = L[k]; } });
+  };
+  applyLight();
 
   // idle battle animation: bunsoootchi breathes (pivot at the feet), the slime floats and wobbles (pivot at its center)
   const named = (...names) => names.map(n => gltf.scene.getObjectByName(n)).filter(Boolean);
@@ -100,7 +123,7 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
   const moving = new Set([buns, slime, ...tufts].filter(Boolean));
   const isMoving = o => { for (let p = o; p; p = p.parent) if (moving.has(p)) return true; return false; };
   // same look = same settings once tiny export noise is rounded off (roughness 0.73333 vs 0.73335 look identical)
-  const lookKey = m => { const j = m.toJSON(); delete j.uuid; delete j.name; delete j.metadata;
+  const lookKey = m => { const e = m.envMap; m.envMap = null; const j = m.toJSON(); m.envMap = e; j.env = e ? e.uuid : 0; delete j.uuid; delete j.name; delete j.metadata;
     return JSON.stringify(j, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v); };
   const attrKey = g => Object.entries(g.attributes).map(([n, a]) => n + a.itemSize + a.array.constructor.name + a.normalized).sort().join() + !!g.index;
   const groups = new Map();
@@ -201,7 +224,9 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
 
   const draw = () => {
     r.toneMapping = THREE.NoToneMapping;
+    scene.environment = envBg; scene.environmentIntensity = L.env * L.bg; fill.intensity = L.fill * L.bg; fill.color.setRGB(...L.bgLight); fill.groundColor.setRGB(...L.bgLight);   // the far hills and clouds: brighter, like the render's daylit hills
     cam.layers.set(1); scene.background = sky; r.setRenderTarget(rtA); r.render(scene, cam);
+    scene.environment = envTex; scene.environmentIntensity = L.env; fill.intensity = L.fill; fill.color.setRGB(...L.sky); fill.groundColor.setRGB(...L.ground);
     for (let i = 0; i < 3; i++) {
       hb.uniforms.tDiffuse.value = rtA.texture; r.setRenderTarget(rtB); qh.render(r);
       vb.uniforms.tDiffuse.value = rtB.texture; r.setRenderTarget(rtA); qv.render(r);
@@ -272,6 +297,7 @@ export async function startHero(box, {offsetForCard = () => 0, raise = () => 0} 
   function tick(now) {
     running = false;
     if (!visible || document.hidden) return;
+    if (!box.isConnected || !box.clientWidth) { setTimeout(loop, 400); return; }   // (moved off the page: wait, don't draw)
     let p = (now - start) / 1000 / SHOTS[shot].t;
     if (still) p = 0.5;
     else if (p >= 1) { shot = (shot + 1) % SHOTS.length; start = now; p = 0; }   // hard cut to the next angle

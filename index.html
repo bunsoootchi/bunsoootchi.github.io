@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bunsoootchi</title>
-<meta name="description" content="I design and create custom apps and software for niche devices like Tamagotchis and Mini eReaders. Oh, and also games!">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bunsoootchi: art, apps, and custom software</title>
+<meta name="description" content="I make art, apps, and custom software for different devices, even for Tamagotchis and mini eReaders.">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#EAF7F2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="bunsoootchi">
 <meta property="og:title" content="bunsoootchi">
@@ -21,571 +21,1076 @@
 <meta name="twitter:title" content="bunsoootchi">
 <meta name="twitter:description" content="Custom apps, games, and art for Tamagotchis, mini e-readers, and other niche devices.">
 <meta name="twitter:image" content="https://bunsoootchi.github.io/og-image.jpg">
-<!-- 3D hero: start every download right away, all at once, instead of one after another -->
 <script type="importmap">{"imports":{"three":"./art/hero3d/three/build/three.module.min.js","three/addons/":"./art/hero3d/three/examples/jsm/"}}</script>
-<link rel="preload" href="art/hero3d/scene.glb?v=2" as="fetch" crossorigin>
-<link rel="preload" href="art/hero3d/wooden_lounge_512.hdr" as="fetch" crossorigin>
-<link rel="modulepreload" href="art/hero3d/hero3d.js?v=29">
-<link rel="modulepreload" href="art/hero3d/three/build/three.module.min.js">
-<link rel="modulepreload" href="art/hero3d/three/build/three.core.min.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/utils/BufferGeometryUtils.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/libs/meshopt_decoder.module.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/loaders/RGBELoader.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/postprocessing/Pass.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/shaders/HorizontalBlurShader.js">
-<link rel="modulepreload" href="art/hero3d/three/examples/jsm/shaders/VerticalBlurShader.js">
-<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Lilita+One&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@600;700;800&family=Gochi+Hand&family=Nunito:wght@800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --mint: #EAF7F2; --mint-dot: #DCF1EA; --cobalt: #3049B8; --cobalt-deep: #24388F;
-    --green: #3F9E5A; --lime: #8CC97E; --sun: #F3D58A; --ink: #23263F; --paper: #FFFFFF; --cream: #FFFFFF; --line: #E5E5E5; --soft-blue: #EEF1FB;
+    --ink: #15172A; --muted: #50566E; --rule: #DADDE5; --paper: #FFFFFF; --mist: #EEF2F7;
+    --cobalt: #3049B8; --navy: #1F2A5C; --sun: #FFD84A; --green: #2F7D46;
+    --display: "Bricolage Grotesque", system-ui, sans-serif; --serif: "Newsreader", Georgia, serif; --ui: "Figtree", system-ui, sans-serif;
+    --ease: cubic-bezier(.3,.1,.2,1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 500 17px/1.6 "Figtree", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
-  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  h1, h2, h3 { text-wrap: balance; }
-  p { text-wrap: pretty; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-  .display { font-family: "Lilita One", system-ui, sans-serif; font-weight: 400; letter-spacing: .5px; }
+  html, body { height: 100%; margin: 0; }
+  body { overflow: hidden; background: #fff; color: var(--ink); font: 400 17px/1.5 var(--serif); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; }
+  .skip { position: absolute; left: -999px; top: 8px; z-index: 200; background: #fff; padding: 10px 14px; }
+  .skip:focus { left: 8px; }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
 
-  /* NAV */
-  nav { position: fixed; inset: 0 0 auto 0; z-index: 10; transition: background .3s, box-shadow .3s; }
-  nav.scrolled { background: rgba(255,255,255,.92); backdrop-filter: blur(8px); box-shadow: 0 1px 0 var(--line); }
-  .nav-logo { display: flex; align-items: center; gap: 4px; }
-  .nav-face { height: 44px; display: block; transition: transform .35s; }
-  .nav-text { height: 46px; max-width: 0; opacity: 0; display: block; object-fit: contain; object-position: left center; transition: max-width .45s ease, opacity .3s ease; }
-  nav.scrolled .nav-text { max-width: 140px; opacity: 1; }
-  nav.scrolled .nav-face { display: none; }   /* the new logo already has the face */
-  nav.scrolled .nav-face { height: 36px; }
-  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 80px; }
-  .logo { font-family: "Lilita One"; font-size: 26px; color: var(--cobalt); text-decoration: none; }
-  .logo span { color: var(--green); }
-  .navlinks { display: flex; gap: 22px; align-items: center; font-weight: 800; font-size: 15px; }
-  .navlinks a { color: #fff; text-decoration: none; transition: color .3s; }
-  nav.scrolled .navlinks a { color: var(--ink); }
-  /* nav text links sit in a frosted glass pill (same glass as the hero card); it fades away once the bar turns white */
-  .nav-glass { display: flex; gap: 22px; align-items: center; padding: 10px 22px; border-radius: 999px;
-    background: rgb(0 0 0 / 7%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background-color .3s, backdrop-filter .3s; }
-  nav.scrolled .nav-glass { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none !important; box-shadow: none !important; }
-  /* liquid glass (Chromium only, added by liquid-glass.js): a light rim like the edge of real glass */
-  .liquid-glass [data-liquid-glass] { -webkit-backdrop-filter: var(--lg); backdrop-filter: var(--lg); }
-  /* desktop: blue tint on the hero card and nav pill so white text stays readable (phones keep the clear glass) */
-  @media (min-width: 761px) { .hero .hero-card, nav:not(.scrolled) .nav-glass { background: rgb(84 99 156 / 31%); } }
-  .liquid-glass nav.scrolled { -webkit-backdrop-filter: var(--lg); backdrop-filter: var(--lg); }
-  .liquid-glass [data-liquid-glass] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 14%), 0 8px 24px rgb(20 24 58 / 12%); }
-  .pill { background: var(--cobalt); color: #fff !important; padding: 9px 18px; border-radius: 999px; box-shadow: 0 3px 0 var(--cobalt-deep); display: inline-block; }
-  /* pills and buttons always stay on one line */
-  .pill, .tag, .btn, .go, .chip { white-space: nowrap; }
-  /* every button animates: lifts and tilts on hover, sinks when pressed */
-  .btn, .pill, .menu-btn, .pm-close, .pm-item, .pm-kofi, .nav-logo { transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .2s ease, color .3s, background-color .2s; }
-  .btn:hover, .btn:focus-visible, .pill:hover, .pill:focus-visible, .pm-kofi:hover, .pm-kofi:focus-visible { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 7px 0 var(--cobalt-deep); }
-  .menu-btn:hover, .pm-close:hover, .menu-btn:focus-visible, .pm-close:focus-visible { transform: translateY(-2px) rotate(-8deg); box-shadow: 0 5px 0 var(--line); }
-  .pm-item:hover, .pm-item:focus-visible { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 5px 0 var(--line); }
-  .btn:active, .pill:active, .pm-kofi:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cobalt-deep); transition-duration: .08s; }
-  .menu-btn:active, .pm-close:active, .pm-item:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); transition-duration: .08s; }
-  .nav-logo:hover, .nav-logo:focus-visible { transform: rotate(-6deg) scale(1.05); }
-  /* nav text links: an underline grows in from the left */
-  .navlinks a:not(.pill) { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 2px; transition: color .3s, background-size .25s ease; }
-  .navlinks a:not(.pill):hover, .navlinks a:not(.pill):focus-visible { background-size: 100% 2px; }
-  @media (prefers-reduced-motion: reduce) { .btn, .pill, .menu-btn, .pm-close, .pm-item, .pm-kofi, .nav-logo, .navlinks a { transition: none; } }
-  /* phone menu: a round button opens a small popup in the middle of the screen; it closes only with its close button */
-  .menu-btn { display: none; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 999px; background: #fff; color: var(--cobalt); place-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
-  .phone-menu { position: fixed; inset: 0; z-index: 50; background: rgba(20,24,58,.45); display: grid; place-items: center; padding: 24px; }
-  .phone-menu[hidden] { display: none; }
-  /* open and close smoothly: the dim fades, the card pops up */
-  .phone-menu { opacity: 0; transition: opacity .25s ease; }
-  .phone-menu .pm-card { transform: translateY(16px) scale(.96); transition: transform .3s cubic-bezier(.3,1.3,.5,1); }
-  .phone-menu.open { opacity: 1; }
-  .phone-menu.open .pm-card { transform: none; }
-  @media (prefers-reduced-motion: reduce) { .phone-menu, .phone-menu .pm-card { transition: none; } }
-  .pm-card { width: 100%; max-width: 360px; background: var(--mint); background-image: radial-gradient(var(--mint-dot) 14%, transparent 16%); background-size: 22px 22px;
-    border-radius: 24px; padding: 22px 22px 24px; box-shadow: 8px 10px 0 var(--cobalt); }
-  .pm-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 18px; }
-  .pm-head h2 { font: 400 24px "Lilita One"; color: var(--cobalt); margin: 0; }
-  .pm-close:focus:not(:focus-visible), .menu-btn:focus:not(:focus-visible) { outline: none; }
-  .pm-close { width: 44px; height: 44px; border: 0; padding: 0; border-radius: 999px; background: #fff; color: var(--cobalt); display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
-  .pm-item, .pm-kofi { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; font-weight: 800; font-size: 17px; text-decoration: none; }
-  .pm-item { background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--line); }
-  .pm-item svg { flex: none; color: var(--cobalt); }
-  .pm-kofi { justify-content: center; margin: 16px 0 0; background: var(--cobalt); color: #fff; border-radius: 999px; font: 400 18px "Lilita One"; box-shadow: 0 4px 0 var(--cobalt-deep); }
+  /* ================= THE BOOK: full screen ================= */
+  .book { position: fixed; inset: 0; perspective: 2400px; perspective-origin: 50% 45%; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; background: #fff; }
+  .slot { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+  .slot-l { left: 0; } .slot-r { left: 50%; }
+  .slot > .page { position: absolute; inset: 0; }
+  /* the gutter: paper bends into the spine */
+  .gutter { position: absolute; top: 0; bottom: 0; left: 50%; width: 9vw; transform: translateX(-50%); z-index: 6; pointer-events: none; mix-blend-mode: multiply;
+    background: linear-gradient(90deg, transparent 0%, rgba(21,23,42,.045) 30%, rgba(21,23,42,.16) 48.5%, rgba(21,23,42,.06) 50%, rgba(21,23,42,.12) 51.5%, rgba(21,23,42,.04) 70%, transparent 100%); }
+  .slot-l, .slot-r { z-index: 1; }
+  .slot-u { z-index: 0; left: 0; width: 50%; }
+  .slot-u.over { z-index: 3; }
+  /* the back of a page while it curls over, mirrored across the fold, with a soft shadow under it */
+  .cshadow { position: absolute; inset: 0; z-index: 20; pointer-events: none; filter: drop-shadow(-4px 0 14px rgba(21,23,42,.3)); }
+  .cshadow[hidden] { display: none; }
+  .cback { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+  .cback .tint { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+  .turning .slot { pointer-events: none; }
 
-  /* HERO */
-  .hero { position: relative; background: var(--mint); overflow: hidden;
-    background-image: radial-gradient(var(--mint-dot) 14%, transparent 16%); background-size: 22px 22px; padding: 120px 0 150px; }
-  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 24px; }
-  .tag { display: inline-block; background: #fff; color: var(--cobalt); font-weight: 800; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--line); transform: rotate(-3deg); }
-  .hero h1 { font-size: 92px; line-height: .95; color: var(--cobalt); margin: 18px 0 10px; text-shadow: 3px 3px 0 #fff; }
-  .hi { font-size: 34px; color: var(--green); margin: 0 0 4px; transform: rotate(-4deg); display: inline-block; }
-  .logo-h1 { margin: 0 0 18px; }
-  .logo-h1 img { width: 440px; max-width: 100%; display: block; filter: drop-shadow(3px 3px 0 #fff); }
-  .aka { font-weight: 800; color: var(--green); font-size: 20px; margin: 0 0 14px; }
-  .hero p.lead { font-size: 20px; max-width: 44ch; margin: 0 0 26px; }
-  .btns { display: flex; gap: 14px; flex-wrap: wrap; }
-  .btn { font-family: "Lilita One"; font-size: 20px; text-decoration: none; padding: 12px 26px; border-radius: 999px; display: inline-block; }
-  .btn.primary { background: var(--cobalt); color: #fff; box-shadow: 0 4px 0 var(--cobalt-deep); }
-  .btn.ghost { background: #fff; color: var(--cobalt); border: 2px solid var(--line); }
-  .mascot { position: relative; justify-self: center; }
-  .mascot img { width: 400px; max-width: 100%; animation: float 5s ease-in-out infinite; filter: drop-shadow(0 18px 18px rgba(20,24,58,.18)); }
-  @keyframes float { 50% { transform: translateY(-16px) rotate(3deg); } }
-  .spark { position: absolute; color: #E8C25E; font-size: 34px; }
-  /* the little stars around the mascot twinkle, each on its own timing */
-  .spark { display: inline-block; animation: twinkle 3.2s ease-in-out infinite; }
-  .spark:nth-of-type(2) { animation-duration: 4.1s; animation-delay: -1.4s; }
-  .spark:nth-of-type(3) { animation-duration: 2.7s; animation-delay: -.6s; }
-  @keyframes twinkle {
-    0%, 100% { transform: scale(.75) rotate(0deg); opacity: .6; }
-    45% { transform: scale(1.15) rotate(25deg); opacity: 1; }
-    60% { transform: scale(1) rotate(45deg); opacity: .9; }
-  }
-  @media (prefers-reduced-motion: reduce) { .spark { animation: none; } }
-  .wave { position: absolute; left: 0; right: 0; bottom: -1px; line-height: 0; }
-  .wave svg { width: 100%; height: 90px; display: block; }
+  /* ================= PAGE ================= */
+  .page { container-type: size; background: var(--paper); overflow: hidden; }
+  .pad { position: absolute; inset: 0; padding: 9cqh 9cqw 11cqh; display: flex; flex-direction: column; }
+  .side-l .pad { padding-right: 12cqw; } .side-r .pad { padding-left: 12cqw; }
+  .foot { position: absolute; bottom: 4.2cqh; left: 9cqw; right: 12cqw; display: flex; justify-content: space-between; align-items: baseline; z-index: 8;
+    font: 700 11px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #646A82; pointer-events: none; }
+  .side-r .foot { flex-direction: row-reverse; right: 9cqw; left: 12cqw; }
+  .foot.on-dark { color: rgba(255,255,255,.8); }
+  .h-xl { font-size: clamp(44px, min(15cqw, 17cqh), 150px); }
+  .h-l { font-size: clamp(34px, min(9.4cqw, 10cqh), 96px); }
+  .dek { font: 400 clamp(18px, min(3.6cqw, 3.7cqh), 30px)/1.32 var(--serif); color: var(--ink); }
+  .body { font: 400 clamp(15px, 2.35cqw, 19px)/1.55 var(--serif); color: #2E3248; }
+  .body + .body { margin-top: 1.1em; }
+  .rule { height: 1px; background: var(--rule); border: 0; margin: 0; }
+  .label { font: 800 11.5px/1.2 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .cta { display: inline-flex; align-items: center; gap: 12px; font: 700 clamp(16px, 2.3cqw, 19px)/1 var(--ui); text-decoration: none; color: var(--ink);
+    padding: 14px 0; border-bottom: 2px solid currentColor; transition: gap .25s var(--ease), color .2s; white-space: nowrap; }
+  .cta:hover { gap: 18px; color: var(--cobalt); }
+  .cta svg { flex: none; }
+  .cta.solid { padding: 14px 22px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; box-shadow: 0 3px 0 #000; transition: background-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .cta.solid:hover { background: var(--cobalt); color: #fff; transform: translateY(-1px); }
+  .cta.solid:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+  .badges { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; }
+  .badge img { height: clamp(42px, 5.8cqh, 54px); width: auto; transition: transform .15s; }
+  .badge:hover img { transform: translateY(-2px); }
+  .badge.gp img { height: calc(clamp(42px, 5.8cqh, 54px) * 1.488); margin: calc(clamp(42px, 5.8cqh, 54px) * -.244); }   /* (Google's badge carries its own clear space) */
+  .bleed { position: absolute; inset: 0; }
+  .bleed > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* PROJECTS */
-  .projects { background: var(--paper); color: var(--ink); padding: 40px 0 120px; position: relative; }
-  .section-title { font-size: 54px; line-height: 1; margin: 0 0 12px; color: var(--cobalt); }
-  .section-sub { margin: 0 0 34px; line-height: 1.4; color: #6B6E85; font-size: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-  .card { position: relative; overflow: hidden; text-decoration: none; background: var(--paper); color: var(--ink); border-radius: 24px; padding: 14px; border: 1.5px solid var(--line); box-shadow: 0 10px 30px rgba(35,38,63,.07); display: flex; flex-direction: column;
-    transition: transform .3s cubic-bezier(.3,1.6,.5,1), box-shadow .25s, border-color .2s, opacity .6s ease, translate .6s ease; }
-  /* hover: the card "snaps" into chunky game-UI style */
-  .card:hover, .card:focus-visible, .card.demo-hover { transform: translateY(-8px) rotate(-1.2deg); border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink), 8px 10px 0 1.5px var(--accent, var(--cobalt)); outline: none; }
-  .grid > .card:nth-child(even):hover, .grid > .card:nth-child(even).demo-hover { transform: translateY(-8px) rotate(1.2deg); }
-  .card::after { content: ""; position: absolute; inset: -50%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.65) 50%, transparent 60%); transform: translateX(-100%); pointer-events: none; }
-  .card:hover::after, .card.demo-hover::after { transform: translateX(100%); transition: transform .8s ease; }
-  .go { position: absolute; z-index: 2; top: 14px; right: 14px; background: var(--ink); color: #fff; font-weight: 800; font-size: 13px; padding: 6px 12px; border-radius: 999px; opacity: 0; transform: translateY(-8px) scale(.9); transition: opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1); }
-  .card:hover .go, .card.demo-hover .go { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .card, .card .thumb, .card::after, .go, .icon-btn { transition: none; } .card:hover { transform: none; } }
-  /* full-image cards: picture fills the card, text sits on a frosted panel */
-  .grid { grid-auto-rows: 340px; }
-  .card { padding: 0; display: block; }
-  .card .thumb { position: absolute; inset: 0; border-radius: 0; }
-  .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
-  .card:hover .thumb img, .card.demo-hover .thumb img { transform: scale(1.06); }
-  .card .body { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; padding: 14px 16px 15px; border-radius: 16px;
-    background: rgba(255,255,255,.55); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgba(255,255,255,.55); box-shadow: 0 6px 18px rgba(35,38,63,.10); }
-  .card h3 { font-family: "Lilita One"; font-weight: 400; font-size: 24px; line-height: 1.1; margin: 8px 0 4px; }
-  .card p { margin: 0; font-size: 14px; line-height: 1.4; color: #2E3150; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-block; font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
-  .chip.app { background: #E3E8FF; color: var(--cobalt); }
-  .chip.tama { background: #E2F3E6; color: var(--green); }
-  .chip.eink { background: #E3F7DD; color: #2E8A20; }
-  .chip.soon { background: #FFF2CC; color: #9A6B00; }
-  .chip.game { background: #FFE6D6; color: #B4501E; }
-  .chip.furby { background: #DDF3FC; color: #0E7BB0; }
-  .card.featured, .card.wide { grid-column: span 2; }
-  .card.wide .thumb img { object-position: right center; }
-  .card.wide .body { right: auto; width: min(380px, 58%); }
-  .card.panel-right .thumb img { object-position: left center; }
-  .card.panel-right .body { left: auto; right: 12px; }
-  .card.panel-right .go { right: auto; left: 14px; }
-  /* SECRET PROJECT: a case file on a manila folder, with redacted words. The hidden words are jokes for anyone reading the source. */
-  .card.secret .thumb { background: #E2C68C repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 7px); }
-  .sheet { position: absolute; top: 26px; left: 9%; right: 9%; height: 250px; padding: 22px 24px; background: #FFFFFF; border-radius: 4px; transform: rotate(-2.5deg);
-    box-shadow: 0 8px 18px rgba(80,55,10,.22); font: 700 13px/26px "Courier New", ui-monospace, monospace; color: #3B3A36; letter-spacing: .3px; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
-  .sheet .file-no { font-size: 11px; color: #8C8577; margin-bottom: 4px; }
-  .clip { position: absolute; top: -14px; left: 26px; width: 22px; }
-  .stamp { position: absolute; top: 58px; right: -10px; padding: 3px 10px 1px; border: 3px double #C8372D; border-radius: 6px; color: #C8372D; font: 400 22px/1.1 "Lilita One", system-ui, sans-serif; letter-spacing: 1.5px;
-    transform: rotate(13deg); opacity: .85; mix-blend-mode: multiply; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
-  .card.secret:hover .sheet, .card.secret.demo-hover .sheet { transform: rotate(-1deg) translateY(-6px); }
-  .card.secret:hover .stamp, .card.secret.demo-hover .stamp { transform: rotate(9deg) scale(1.12); }
-  .redact { background: var(--ink); color: transparent; border-radius: 3px; padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; user-select: none; -webkit-user-select: none; }
-  .chip.secret { background: #FBE1DE; color: #B3261E; }
-  .card img[src*="weddingotchi"] { object-position: left top; }
-  .card img[src*="roundedraff"] { object-position: left center; }
-  .card img[src*="furble"] { object-position: 80% center; }
-  .card.featured .thumb img { object-position: center; }
-  .card.featured .body { right: auto; width: min(380px, 58%); }
-  .card.featured h3 { font-size: 32px; }
-
-  /* GAMES BAND */
-  .games { background: var(--mint); color: var(--ink); background-image: radial-gradient(var(--mint-dot) 14%, transparent 16%); background-size: 22px 22px; padding: 70px 0 80px; position: relative; text-align: center; }
-  .games h2 { font-size: 60px; line-height: 1; margin: 0 0 12px; color: var(--cobalt); text-wrap: balance; }
-  .games p { font-size: 19px; line-height: 1.4; max-width: 62ch; margin: 0 auto 40px; text-wrap: pretty; }
-  .games .btn { background: var(--cobalt); color: #fff; box-shadow: 0 4px 0 var(--cobalt-deep); }
-  .wave-top { position: absolute; top: -89px; left: 0; right: 0; line-height: 0; }
-  .wave-top svg { width: 100%; height: 90px; display: block; }
-
-
-  /* ART COLLAGE */
-  .collage { position: relative; height: 730px; margin: 83px auto 40px; max-width: 1040px; text-align: left; color: var(--cobalt); }
-  .sticker { position: absolute; left: var(--x); top: var(--y); width: var(--w); margin: 0; background: #fff; padding: 8px; border-radius: 14px;
-    box-shadow: 0 10px 24px rgba(35,38,63,.14); transform: rotate(var(--r)); transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .3s, opacity .6s ease, translate .6s ease; cursor: pointer; display: block; text-decoration: none; }
-  .sticker img { display: block; width: 100%; border-radius: 8px; }
-  .sticker.taped::before { content: ""; position: absolute; top: -12px; left: 50%; width: 76px; height: 24px; transform: translateX(-50%) rotate(-4deg);
-    background: rgba(63,158,90,.32); border-radius: 3px; backdrop-filter: blur(1px); }
-  .sticker:nth-child(4n+3).taped::before { background: rgba(48,73,184,.28); }
-  .sticker:hover, .sticker.demo-hover { transform: rotate(0deg) scale(1.12); z-index: 5; box-shadow: 0 0 0 2px var(--ink), 7px 9px 0 2px var(--cobalt); }
-  .note { position: absolute; font-family: "Gochi Hand", cursive; font-size: 24px; line-height: 1.2; color: var(--green); transform: rotate(var(--r)); white-space: nowrap; z-index: 6; pointer-events: none;
-    background: rgba(255,255,255,.94); padding: 2px 12px 3px; border-radius: 6px; box-shadow: 0 3px 10px rgba(35,38,63,.14); }
-  .doodle { position: absolute; z-index: 6; pointer-events: none; }
-  @media (max-width: 760px) {
-    .collage { margin-top: 52px; height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .sticker { position: static; width: auto; align-self: start; }
-    .sticker img { aspect-ratio: 1; object-fit: cover; }
-    .sticker.no-phone { display: none; }
-    .note, .doodle { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .sticker { transition: none; } }
-
-
-  /* SCRIBBLES: hand-drawn doodles that draw themselves in, then sway slowly */
-  .wrap { position: relative; z-index: 1; }
-  footer { position: relative; overflow: hidden; }
-  .projects, .games { overflow-x: clip; }
-  .scribble { position: absolute; z-index: 0; pointer-events: none; color: var(--cobalt); opacity: .75; transform: rotate(var(--r, 0deg)); }
-  .scribble.green { color: var(--green); }
-  .scribble.inline { position: relative; display: inline-block; vertical-align: middle; margin-left: 18px; top: -4px; }
-  .scribble.covered { visibility: hidden; }
-  .scribble svg { display: block; width: 100%; height: auto; overflow: visible; animation: sway var(--d, 8s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
-  .scribble path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  /* once in view: draw in, hold, erase in reverse, repeat. Each doodle gets its own random 2s, 3s or 5s rhythm. */
-  .scribble.drawn path { animation: scribble-draw var(--loop, 3s) ease-in-out var(--ldelay, 0s) infinite alternate both; }
-  @keyframes scribble-draw { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
-  @keyframes sway { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6px) rotate(3deg); } }
-  @media (max-width: 1180px) { .scribble.gutter { display: none; } }
-  @media (max-width: 760px) { .scribble { transform: rotate(var(--r, 0deg)) scale(.7); } .scribble.desk { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .scribble svg { animation: none; } .scribble path, .scribble.drawn path { animation: none; stroke-dashoffset: 0; } }
-
-
-  /* FADE IN ON SCROLL: once, small and quick. Hidden from the first frame (no flicker).
-     Uses `translate` so it never fights the hover `transform`. */
-  .js :is(.hero .hi, .logo-h1, .hero .lead, .hero .btns, .mascot, .section-title, .section-sub, .card, .games h2, .games p, .sticker, footer .foot-left, footer .foot-right):not(.in) { opacity: 0; translate: 0 16px; }
-  .hero .hi, .logo-h1, .hero .lead, .hero .btns, .mascot,
-  .section-title, .section-sub, .games h2, .games p, footer .foot-left, footer .foot-right { transition: opacity .6s ease, translate .6s ease; }
-  @media (prefers-reduced-motion: reduce) { .js :is(.hero .hi, .logo-h1, .hero .lead, .hero .btns, .mascot, .section-title, .section-sub, .card, .games h2, .games p, .sticker, footer .foot-left, footer .foot-right):not(.in) { opacity: 1; translate: none; } }
-
-  /* FOOTER */
-  footer { background: var(--cream); color: #6B6E85; padding: 48px 0 40px; font-size: 15px; }
-  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
-  .foot-logo { height: 96px; display: block; }
-  .foot-left p { margin: 8px 0 0; }
-  .foot-right { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
-  footer a { color: var(--cobalt); }
-  footer .logo { color: var(--cobalt); }
-  .socials { display: flex; gap: 12px; }
-  .icon-btn { width: 48px; height: 48px; display: grid; place-items: center; background: #fff; color: var(--cobalt); border: 1.5px solid var(--line); border-radius: 50%; transition: transform .2s cubic-bezier(.3,1.6,.5,1), background .2s, color .2s, box-shadow .2s; }
-  .icon-btn:hover { transform: translateY(-4px) rotate(-6deg); background: var(--cobalt); color: #fff; box-shadow: 3px 4px 0 var(--ink); }
-
-  @media (max-width: 760px) {
-    .navlinks { display: none; }
-    .menu-btn { display: grid; }
-    footer .wrap { flex-direction: column; align-items: center; text-align: center; }
-    .foot-right { align-items: center; }
-    .hero { padding: 100px 0 120px; }
-    .hero .wrap { grid-template-columns: 1fr; text-align: center; }
-    .logo-h1 img { width: 260px; margin: 0 auto; }
-    .hero p.lead { margin-inline: auto; }
-    .btns { justify-content: center; }
-    .mascot { order: -1; }
-    .mascot img { width: 230px; }
-    .grid { grid-template-columns: 1fr; }
-    .card.featured { grid-column: auto; }
-    .card.featured .body, .card.wide .body { left: 12px; right: 12px; width: auto; }
-    .card.wide { grid-column: auto; }
-    .grid { grid-auto-rows: 320px; }
-    .section-title { font-size: 42px; }
-    .games h2 { font-size: 44px; }
+  /* ================= RIBBONS (nav): satin bookmarks hanging in the top-left corner ================= */
+  /* Bookmarks: navy tabs hanging from the top edge. The link never moves (so the pointer never loses it);
+     its tab (::before) and label slide down: a little on hover, further for the page you're on, which also turns blue. */
+  .ribbons { position: fixed; top: 0; left: max(20px, 2.4vw); z-index: 50; display: flex; align-items: flex-start; gap: 6px; }
+  .ribbon { --drop: 0px; --lift: 0px; --press: 1; position: relative; isolation: isolate; display: flex; align-items: flex-start; height: 46px; padding: 12px 15px 0;
+    text-decoration: none; cursor: pointer; color: #fff; font: 600 12.5px/1 var(--ui); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .ribbon::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -24px; height: 60px; border-radius: 0 0 12px 12px; background: #15172A;
+    box-shadow: 0 6px 14px -8px rgba(21, 23, 42, .45);
+    transform: translateY(var(--drop)); transition: transform .45s cubic-bezier(.16, 1, .3, 1), background-color .2s cubic-bezier(.16, 1, .3, 1); }
+  .ribbon span { display: block; transform: translateY(var(--lift)) scale(var(--press)); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+  @media (hover: hover) { .ribbon:hover { --drop: 5px; --lift: 2.5px; } }
+  .ribbon[aria-current="true"] { --drop: 10px; --lift: 5px; }
+  .ribbon[aria-current="true"]::before { background: #3049B8; }
+  @media (hover: hover) { .ribbon[aria-current="true"]:hover { --drop: 13px; --lift: 6.5px; } }
+  .ribbon:active { --press: .94; }
+  .ribbon:active span { transition-duration: .12s; }
+  .ribbon:focus-visible { outline: none; }
+  .ribbon:focus-visible::before { outline: 2px solid #3049B8; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon::before { transition: background-color .2s ease; }
+    .ribbon span { transition: none; }
+    .ribbon:hover, .ribbon[aria-current="true"]:hover { --drop: 0px; --lift: 0px; }
+    .ribbon[aria-current="true"] { --drop: 0px; --lift: 0px; }
+    .ribbon:active { --press: 1; }
+    .ribbon:hover::before { background: #263055; }
+    .ribbon[aria-current="true"]::before { background: #3049B8; }
   }
 
-  /* HERO: the live 3D battle scene fills the whole hero. The intro card sits on top, on the left. */
-  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 120px 0 150px; background: #339BCA; }
-  .hero-scene { position: absolute; inset: 0; z-index: 0; background: #339BCA; }   /* plain sky until the 3D scene fades in */
-  .hero-scene canvas { display: block; position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
-  .hero-scene.ready canvas { opacity: 1; }
-  .hero .wrap { display: block; width: 100%; position: relative; z-index: 1; pointer-events: none; }   /* clicks pass through to the 3D scene */
-  /* wide screens: the nav and the hero card move out toward the sides, so the fighters keep the middle (other sections stay 1080px) */
-  @media (min-width: 1280px) { nav .wrap, .hero .wrap { max-width: none; padding-inline: max(116px, 5vw); } }
-  .hero-card .btn { pointer-events: auto; }
-  .hero .scribble { display: none; }
-  /* frosted navy glass: the 3D scene is the show; only the button is a link */
-  .hero-card { max-width: 460px; color: #fff; background: rgb(255 255 255 / 7%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    border-radius: 22px; padding: 22px 26px 24px; margin-top: -20px; }
-  .hero-card .hi-row { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }   /* "Hi, I'm" and the logo on one line */
-  .hero-card .hi-row .hi, .hero-card .hi-row .logo-h1 { margin: 0; }
-  .hero-card .logo-h1 img { width: 190px; }
-  .hero-card .hi { font-size: 38px; color: #fff; }
-  .hero .hero-card p.lead { max-width: none; font-size: 16px; line-height: 1.45; margin: 0 0 16px; color: #fff; }
-  .hero-card .btn { font-size: 16px; padding: 9px 20px; }
-  /* phones and small tablets (Z Fold inner screen, iPad mini): same stacked layout */
-  @media (max-width: 760px), (max-width: 1180px) and (max-aspect-ratio: 16/10), (pointer: coarse) and (max-width: 1600px) and (max-aspect-ratio: 7/4) {
-    /* phones: the scene keeps one screen of height; the card always starts on the soil, just below the grass edge,
-       and the hero grows longer when the screen is short (the soil color continues below the scene) */
-    .hero { display: block; min-height: 0; padding: calc(var(--ground, 60svh) + 40px) 0 120px; background: #B57E3E; }
-    .hero-card { max-width: none; text-align: center; padding: 28px 24px 32px; }
-    .hero-scene { margin-top: -60px; bottom: auto; height: calc(100svh + 60px); }   /* scene moved up so the sky takes less space */
-    .hero-card .hi-row { justify-content: center; gap: 10px; }   /* phones: "Hi, I'm" and the logo fill the card's width */
-    .hero-card .hi-row .hi { font-size: 32px; flex: none; }
-    .hero-card .hi-row .logo-h1 { flex: 1; min-width: 0; }
-    .hero-card .logo-h1 img { margin: 0; width: 100%; max-width: none; }
+  /* ================= CORNER CURL (lower right) ================= */
+  .curl { position: absolute; right: 0; bottom: 0; width: 120px; height: 120px; z-index: 30; border: 0; padding: 0; background: none; cursor: pointer; }
+  .curl[hidden] { display: none; }
+
+  /* ================= 01 WHO I AM ================= */
+  .scene { position: absolute; inset: 0; background: #BFE3F2; }
+  .scene canvas { display: block; }
+  .letter .pad { justify-content: center; }
+  .scene-top { display: none; }
+  .letter .hi { font: 400 clamp(24px, 4.6cqw, 40px)/1 "Gochi Hand", cursive; color: var(--green); }
+  .letter h1 img { width: min(100%, 74cqw); margin: 1.4cqh 0 4.4cqh -1.6cqw; }
+  .letter .dek { max-width: 30ch; }
+  .letter .rule { margin: 4.2cqh 0; width: 22cqw; height: 3px; background: var(--ink); }
+  .letter .body { max-width: 36ch; }
+  .letter .cta { margin-top: 5cqh; align-self: flex-start; }
+
+  /* ================= 02 WHAT I MADE (contents) ================= */
+  .contents-a h2 { margin-bottom: 2.2cqh; font-size: clamp(44px, min(13cqw, 14cqh), 132px); }
+  .contents-a .dek { color: var(--muted); max-width: 22ch; }
+  .lead { display: block; text-decoration: none; margin-top: auto; }
+  .lead .img { position: relative; aspect-ratio: 16 / 7; overflow: hidden; background: var(--mist); }
+  .lead .img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+  .lead:hover .img img { transform: scale(1.03); }
+  .lead .num { position: absolute; left: 0; bottom: 0; background: #fff; padding: 10px 16px 0 0; font: 800 clamp(40px, 9cqw, 84px)/.8 var(--display); letter-spacing: -.04em; color: var(--ink); }
+  .lead .meta { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; margin-top: 2.4cqh; align-items: baseline; }
+  .lead h3 { font-size: clamp(26px, 5.4cqw, 48px); }
+  .lead .body { grid-column: 1 / -1; }
+  .pg { font: 700 12px/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .contents-b .pad { justify-content: center; }
+  .toc { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .toc a { display: grid; grid-template-columns: 9cqw 1fr 7.4cqh; gap: 0 3cqw; align-items: center; padding: 1.15cqh 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background .2s; }
+  .toc a:hover { background: linear-gradient(90deg, var(--mist), transparent); }
+  .toc .n { font: 800 clamp(20px, 3.8cqw, 32px)/1 var(--display); letter-spacing: -.03em; color: var(--cobalt); align-self: start; padding-top: .1em; }
+  .toc h3 { font-size: clamp(17px, min(3.1cqw, 2.9cqh), 24px); letter-spacing: -.01em; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .toc .pg { font-size: 11px; }
+  .toc p { font: 400 clamp(13px, min(1.95cqw, 1.9cqh), 15.5px)/1.35 var(--serif); color: var(--muted); margin-top: .3cqh; }
+  .toc .t { width: 7.4cqh; height: 7.4cqh; overflow: hidden; background: var(--mist); }
+  .toc .t img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
+  .toc a:hover .t img { transform: scale(1.03); }
+  .toc .secret-t { display: grid; place-items: center; font: 800 10px/1.1 var(--ui); letter-spacing: .1em; color: #B8322E; border: 1.5px dashed #E3A8A6; background: #fff; text-align: center; }
+  .redact { background: var(--ink); color: transparent; padding: 0 2px; user-select: none; }
+
+  /* ================= 03 PERFORMATIVELY ================= */
+  .perf-art { background: radial-gradient(120% 80% at 50% 45%, #FBFBFC 0%, #EEEEF1 100%); }   /* the studio backdrop of the Fold renders */
+  /* the two Fold renders, cut out of their studio backdrop, stacked so both fit the page */
+  .perf-art .bleed { inset: 0; margin: auto; width: min(80cqw, 50cqh); height: fit-content; display: flex; flex-direction: column; align-items: center; gap: 5cqh; }
+  .perf-art .bleed > img { height: auto; filter: drop-shadow(0 18px 22px rgba(21, 23, 42, .18)) drop-shadow(0 3px 4px rgba(21, 23, 42, .12)); }
+  .perf-art .bleed > img:first-child { width: 88.5%; }
+  .perf-art .bleed > img:last-child { width: 100%; }
+  .feature .pad { justify-content: flex-start; padding-top: 11cqh; }
+  .feature h2 { margin: 0 0 3cqh; }
+  .feature .dek { margin-bottom: 3.4cqh; max-width: 28ch; }
+  .pull { margin: 3cqh 0; padding: 2cqh 0; border-top: 2px solid var(--ink); font: 700 clamp(21px, min(4.6cqw, 4.6cqh), 40px)/1.12 var(--display); letter-spacing: -.02em; color: var(--cobalt); }
+  .feature .badges { margin-top: auto; }
+  .folio-note { display: flex; align-items: center; gap: 14px; margin-top: 2.6cqh; padding-top: 2cqh; border-top: 1px solid var(--rule); text-decoration: none; font: 600 clamp(13px, 1.9cqw, 15px)/1.35 var(--ui); color: var(--muted); }
+  .folio-note img { width: 34px; height: 34px; border-radius: 9px; }
+  .folio-note:hover { color: var(--ink); }
+
+  /* ================= 04 OHAIYOU ================= */
+  .pets { display: flex; gap: 2.4cqw; margin: 4.6cqh 0 1.2cqh; }
+  .pet { border: 0; background: none; padding: 0; width: 13cqw; max-width: 84px; cursor: pointer; }
+  .pet img { width: 100%; height: auto; transition: transform .2s; }
+  .pet:hover img { transform: translateY(-3px); }
+  .pet.hop img { animation: hop .7s var(--ease); }
+  @keyframes hop { 0% { transform: none; } 25% { transform: scale(1.14, .84); } 55% { transform: translateY(-42%) scale(.94, 1.08); } 80% { transform: scale(1.08, .92); } 100% { transform: none; } }
+  .tap { font: 400 clamp(17px, 2.8cqw, 22px)/1.2 "Gochi Hand", cursive; color: #8A6200; }
+  /* page 8: the Ohaiyou clip on a phone taped into a dotted journal, the app's pets and mood tags stuck on like stickers */
+  .oh-video { background: #E7F2FA radial-gradient(circle, rgba(47, 74, 69, .14) 1.3px, transparent 1.6px) 0 0 / 24px 24px; overflow: hidden; }
+  .oh-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 10cqh 6cqw; }
+  .oh-phone { position: relative; isolation: isolate; height: min(64cqh, 120cqw); aspect-ratio: 886 / 1920; rotate: -2.5deg; }
+  .oh-phone .screen { position: absolute; inset: 0; border-radius: 30px; background: #fff; padding: 8px; box-shadow: 0 24px 50px -22px rgba(47, 74, 69, .5), 0 2px 6px rgba(47, 74, 69, .12); }
+  .oh-phone video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 23px; background: #DCE8DF; }
+  .oh-tape { position: absolute; z-index: 3; width: 46%; height: 7.5%; opacity: .82; pointer-events: none;
+    clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%); }
+  .oh-tape.t1 { top: -2.5%; left: -18%; rotate: -34deg; background: repeating-linear-gradient(90deg, #EE9BB8 0 10px, #F3B5CB 10px 20px); }
+  .oh-tape.t2 { bottom: -1.5%; right: -18%; rotate: -34deg; background: repeating-linear-gradient(90deg, #86C77A 0 10px, #A3D699 10px 20px); }
+  /* die-cut stickers: a white edge and a soft lift off the paper */
+  .oh-st, .oh-chip, .oh-pet img { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 7px rgba(47, 74, 69, .2)); }
+  .oh-st { position: absolute; height: auto; max-width: none; pointer-events: none; }
+  .oh-journal { z-index: -1; width: 30%; left: -42%; top: 8%; rotate: -14deg; }
+  .oh-peek { z-index: -1; width: 54%; right: -30%; top: -9%; rotate: 16deg; }
+  .oh-spark { z-index: 2; width: 17%; right: -30%; top: 22%; rotate: 8deg; }
+  .oh-chip { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px 6px 10px; border-radius: 999px; white-space: nowrap;
+    font: 800 clamp(13px, 2.1cqw, 17px)/1 "Nunito", system-ui, sans-serif; color: #2F4A45; pointer-events: none; }
+  .oh-chip svg { width: 1.3em; height: .8em; flex: none; }
+  .oh-chip.happy { background: #FCEAA6; left: -56%; top: 40%; rotate: -9deg; }
+  .oh-chip.calm { background: #C3E9DC; right: -52%; top: 46%; rotate: 7deg; }
+  .oh-chip.excited { background: #FBCFB6; left: -48%; top: 57%; rotate: 5deg; }
+  .oh-pet { position: absolute; z-index: 4; border: 0; padding: 0; background: none; cursor: pointer; }
+  .oh-pet img { width: 100%; height: auto; transition: transform .25s var(--ease); transform-origin: 50% 100%; }
+  .oh-pet.p1 { width: 62%; left: -44%; bottom: -9%; rotate: -6deg; }
+  .oh-pet.p2 { width: 52%; right: -38%; bottom: -5%; rotate: 8deg; }
+  @media (hover: hover) { .oh-pet:hover img { transform: translateY(-4px) rotate(-3deg); } }
+  .oh-pet.hop img { animation: hop .7s var(--ease); }
+  .oh-video .vctl { top: 32%; right: auto; left: calc(100% + 18px); rotate: 2.5deg; background: #2F4A45; color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .oh-pet.hop img { animation: none; } .oh-pet img { transition: none; } }
+  .vctl { position: absolute; top: 3.6cqh; right: 4cqw; z-index: 9; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    background: rgba(255,255,255,.9); color: var(--ink); transition: transform .15s; }
+  .side-l .vctl { right: auto; left: 4cqw; }
+  .vctl:hover { transform: scale(1.06); }
+
+  /* a picture that hasn't arrived yet stays invisible, then fades in (never a broken-image icon mid-flip) */
+  img.wait { opacity: 0; } img { transition: opacity .3s var(--ease); }
+
+  /* ================= 05 KINBITS ================= */
+  /* the Kinbits clip plays on a phone, standing in the game: the place it shows sits blurred behind it, two dressed-up Kinbits stand in front */
+  .kb-video { background: #DDE6F2; overflow: hidden; }
+  .kb-bg { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; filter: blur(5px) saturate(1.08); transform: scale(1.04);
+    transition: opacity .35s var(--ease), filter .5s var(--ease); }
+  .kb-bg.dusk { filter: blur(5px) brightness(.42) saturate(.8) sepia(.25) hue-rotate(185deg); }
+  .kb-bg.out { opacity: 0; }
+  .kb-video::after { content: ""; position: absolute; inset: auto 0 0 0; height: 36cqh; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.9) 55%, #fff); }
+  .kb-stage { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5cqh; padding: 10cqh 6cqw 6cqh; }
+  .kb-phone { position: relative; isolation: isolate; height: min(60cqh, 124cqw); aspect-ratio: 430 / 932; flex: none; }
+  .kb-phone .screen { position: absolute; inset: 0; border-radius: 34px; background: var(--ink); padding: 7px; box-shadow: 0 30px 60px -24px rgba(21, 23, 42, .55); }
+  .kb-phone video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 27px; background: #2A3150; }
+  .kb-fg { position: absolute; bottom: -6%; z-index: 2; width: auto; max-width: none; pointer-events: none; }
+  .kb-fg.l { height: 46%; right: 82%; }
+  .kb-fg.r { height: 42%; left: 82%; }
+  .kb-peek { position: absolute; z-index: -1; top: 14%; right: 90%; height: 24%; width: auto; filter: blur(1.5px); pointer-events: none; }
+  .kb-fg.hop { animation: hop .7s var(--ease); transform-origin: 50% 100%; }
+  .kb-fg.flip { scale: -1 1; }   /* the pair always faces each other */
+  .kb-video .vctl { top: 0; right: auto; left: calc(100% + 14px); background: var(--ink); color: #fff; }
+  .places { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 12px clamp(14px, 3cqw, 30px); }
+  .places .label { grid-column: 1 / -1; text-align: center; font: 400 clamp(17px, 2.8cqw, 22px)/1.2 "Gochi Hand", cursive; letter-spacing: 0; text-transform: none; color: var(--navy); }
+  .place { display: flex; flex-direction: column; align-items: center; gap: 10px; border: 0; padding: 4px 0; background: none; cursor: pointer;
+    color: var(--ink); font: 700 clamp(13px, 1.9cqw, 16px)/1.2 var(--ui); transition: color .2s; }
+  .place img { --r: -4deg; width: clamp(62px, 10.5cqw, 98px); aspect-ratio: 1; border-radius: 10px; border: 4px solid #fff;
+    box-shadow: 0 8px 16px -8px rgba(21, 23, 42, .4); transform: rotate(var(--r)); transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .3s; }
+  .place:nth-child(3) img { --r: 3deg; } .place:nth-child(4) img { --r: -2deg; } .place:nth-child(5) img { --r: 4deg; }
+  @media (hover: hover) { .place:hover img { transform: rotate(0deg) translateY(-4px); } }
+  .place[aria-pressed="true"] { color: var(--cobalt); }
+  .place[aria-pressed="true"] img { transform: rotate(0deg) translateY(-8px) scale(1.05); box-shadow: 0 0 0 3px var(--cobalt), 0 14px 22px -10px rgba(21, 23, 42, .45); }
+  .place:active img { transform: rotate(0deg) translateY(-2px) scale(.97); transition-duration: .12s; }
+  @media (prefers-reduced-motion: reduce) { .kb-fg.hop { animation: none; } .kb-bg { transition: none; } .place img { transition: box-shadow .2s; } }
+  .kb-text h2 { color: var(--navy); }
+  .wardrobe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2cqw; margin-top: auto; padding-top: 4cqh; border-top: 1px solid var(--rule); }
+  .wardrobe img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+
+  /* ================= 06 ART ================= */
+  .art-a h2 { margin-bottom: 2.4cqh; }
+  .art-a .dek { color: var(--muted); max-width: 24ch; }
+  /* the opener shows the whole drawing (from a 1400px file, so it stays sharp up to 700px wide on a 2x screen) */
+  .art-a .pad { padding-bottom: 10cqh; }
+  .art-feature { flex: 1 1 0; min-height: 0; margin-top: 3.4cqh; display: flex; align-items: center; justify-content: center; }
+  .art-feature img { width: 100%; height: 100%; max-width: 700px; max-height: 700px; object-fit: contain; transition: transform .6s var(--ease); }
+  .art-feature:hover img { transform: scale(1.02) rotate(-1deg); }
+  /* the art spread: a full-bleed photo spread (see layoutArt); captions sit inside the pictures */
+  .art-b { background: #fff; }
+  .mosaic { position: absolute; inset: 0; }
+  .mosaic .tile { position: absolute; display: block; overflow: hidden; text-decoration: none; color: #fff; background: var(--mist); }
+  .mosaic .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease), filter .3s; }
+  /* drawings on white sit on a soft panel, so the spread has no white holes */
+  .mosaic .tile.panel img { mix-blend-mode: multiply; }
+  .mosaic .tile[data-k="pixel"] img { image-rendering: pixelated; }   /* pixel art stays crisp */
+  .mosaic .tile:hover img { transform: scale(1.025); filter: brightness(1.04); }
+  .mosaic .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 9px 7px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(12, 14, 28, 0), rgba(12, 14, 28, .5) 55%, rgba(12, 14, 28, .72));
+    font: 600 12px/1.25 var(--ui); font-style: normal; letter-spacing: 0; text-wrap: pretty; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  .mosaic .more { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 18px 18px; background: var(--ink); color: #fff;
+    font: 800 22px/1.08 var(--display); letter-spacing: -.015em; transition: background-color .25s var(--ease); }
+  .mosaic .more span { font: 600 14px/1.3 var(--ui); letter-spacing: 0; color: #C9CEE0; margin-top: 8px; }
+  .mosaic .more:hover { background: var(--cobalt); }
+  .mosaic .more:hover span { color: #fff; }
+
+  /* ================= 07 CONTACT ME ================= */
+  .contact .pad { justify-content: flex-start; padding-top: 14cqh; }
+  .contact h2 { margin-bottom: 3cqh; }
+  .contact .dek { color: var(--muted); max-width: 24ch; margin-bottom: 6cqh; }
+  .colophon { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .colophon a { display: grid; grid-template-columns: 22cqw 1fr auto; gap: 3cqw; align-items: baseline; padding: 2.6cqh 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .colophon .v { font: 700 clamp(19px, 3.6cqw, 30px)/1.15 var(--display); letter-spacing: -.015em; transition: color .2s; overflow-wrap: anywhere; }
+  .colophon small { display: block; font: 400 clamp(13.5px, 2cqw, 16px)/1.4 var(--serif); color: var(--muted); margin-top: .5cqh; letter-spacing: 0; }
+  .colophon .arr { transition: transform .25s var(--ease); }
+  .colophon a:hover .v { color: var(--cobalt); }
+  .colophon a:hover .arr { transform: translateX(4px); }
+  .backcover { background: var(--cobalt); color: #fff; }
+  .backcover .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; }
+  .backcover img { width: 46cqw; max-width: 360px; height: auto; }
+  .backcover p { font: 400 clamp(28px, 6cqw, 48px)/1 "Gochi Hand", cursive; }
+
+  /* short pages (small laptops) */
+  @container (max-height: 780px) { .toc .t { display: none; } .toc a { grid-template-columns: 9cqw 1fr; } }
+  @container (max-height: 780px) { .feature .pad { padding-top: 9cqh; } .pull { margin: 2cqh 0; padding: 1.4cqh 0; } .folio-note { margin-top: 1.6cqh; padding-top: 1.4cqh; } }
+
+  /* ================= PHONES: one page at a time ================= */
+  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .slot { width: 100%; } .slot-l { display: none; } .slot-r { left: 0; }
+    .gutter { left: 0; width: 7vw; transform: none; background: linear-gradient(90deg, rgba(21,23,42,.12), rgba(21,23,42,.03) 40%, transparent); }
+    .pad, .side-l .pad, .side-r .pad { padding: 12cqh 8cqw 11cqh 10cqw; }
+    .foot, .side-l .foot, .side-r .foot { left: 10cqw; right: 8cqw; flex-direction: row; }
+    .ribbons { left: 14px; gap: 5px; }
+    .ribbon { height: 40px; padding: 11px 11px 0; font-size: 11.5px; }
+    .ribbon::before { height: 56px; border-radius: 0 0 10px 10px; }
+    .ribbon[aria-current="true"] { --drop: 8px; --lift: 4px; }
+    .ribbon[aria-current="true"]:hover { --drop: 8px; --lift: 4px; }
+    .curl { width: 96px; height: 96px; }
+    .book { perspective: 1100px; perspective-origin: 20% 50%; }
+    .h-xl { font-size: clamp(44px, 15cqw, 96px); }
+    .letter .scene-top { display: block; position: absolute; left: 0; right: 0; top: 0; height: 42cqh; }
+    .letter .pad { justify-content: flex-start; padding-top: 45cqh; }
+    .letter .hi { font-size: 22px; }
+    .letter h1 img { width: 62cqw; margin: .6cqh 0 2cqh -1cqw; }
+    .letter .dek { font-size: 17px; }
+    .letter .rule { margin: 2.2cqh 0; }
+    .letter .body { font-size: 15px; }
+    .letter .cta { margin-top: 2cqh; padding: 12px 0; }
+    .toc a { grid-template-columns: 10cqw 1fr; padding: 1.3cqh 0; }
+    .toc .t { display: none; }
+    .toc p { font-size: 13.5px; }
+    .feature .pad { padding-top: 12cqh; }
+    .pull { margin: 3cqh 0; }
+    .colophon a { grid-template-columns: 1fr auto; }
+    .colophon .label { grid-column: 1 / -1; }
+    .vctl, .side-l .vctl { left: auto; right: 4cqw; top: 11cqh; }
+    .kb-video .vctl { top: 0; right: auto; left: calc(100% + 10px); }
+    .kb-stage { gap: 4cqh; padding: 13cqh 5cqw 7cqh; }
+    .kb-phone { height: min(52cqh, 110cqw); }
+    .kb-fg.l { height: 39%; right: 80%; } .kb-fg.r { height: 37%; left: 80%; } .kb-peek { height: 20%; }
+    .kb-phone .screen { border-radius: 26px; padding: 5px; } .kb-phone video { border-radius: 21px; }
+    .oh-video .vctl { top: 32%; right: auto; left: calc(100% + 12px); }
+    .oh-stage { padding: 13cqh 6cqw 8cqh; }
+    .oh-phone { height: min(54cqh, 112cqw); }
+    .oh-phone .screen { border-radius: 24px; padding: 6px; } .oh-phone video { border-radius: 19px; }
+    .oh-chip { font-size: 12.5px; padding: 5px 10px 5px 8px; }
+    .oh-chip.happy { left: -38%; } .oh-chip.calm { right: -36%; } .oh-chip.excited { left: -34%; }
+    .oh-pet.p1 { width: 54%; left: -36%; } .oh-pet.p2 { width: 46%; right: -32%; }
+    .oh-journal { left: -36%; } .oh-spark { right: -24%; } .oh-peek { right: -26%; }
   }
-  /* small tablets: the card is centered on the soil, not full width, with the clear glass like phones */
-  @media (min-width: 761px) and (max-width: 1180px) and (max-aspect-ratio: 16/10), (min-width: 761px) and (pointer: coarse) and (max-width: 1600px) and (max-aspect-ratio: 7/4) { .hero .hero-card { max-width: 560px; margin-inline: auto; background: rgb(255 255 255 / 7%); } }
+  @media (max-width: 760px) and (max-height: 720px), (max-aspect-ratio: 4/5) and (max-height: 720px) {
+    .toc a { padding: .7cqh 0; }
+    .toc h3 { font-size: 16.5px; }
+    .toc p { font-size: 12.5px; line-height: 1.3; margin-top: 2px; }
+  }
 </style>
-<script>document.documentElement.classList.add("js"); setTimeout(() => { if (!window.revealReady) document.documentElement.classList.remove("js"); }, 3000);</script>
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo nav-logo" href="#" aria-label="bunsoootchi home"><img class="nav-text" src="logo-sticker.webp" alt=""><img class="nav-face" src="logo-face-white.svg" alt="bunsoootchi"></a>
-  <div class="navlinks"><span class="nav-glass" data-liquid-glass><a href="#apps">Apps</a><a href="mailto:bunsoootchi@gmail.com">Email</a><a href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener">Instagram</a></span><a class="pill" href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener">Support on Ko-fi ♥</a></div>
-  <button class="menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-controls="phone-menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-</div></nav>
-<div class="phone-menu" id="phone-menu" role="dialog" aria-modal="true" aria-labelledby="phone-menu-title" hidden>
-  <div class="pm-card">
-    <div class="pm-head"><h2 id="phone-menu-title">Menu</h2><button class="pm-close" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <a class="pm-item" href="#apps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</a>
-    <a class="pm-item" href="mailto:bunsoootchi@gmail.com"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Email</a>
-    <a class="pm-item" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
-    <a class="pm-kofi" href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M10 15.5s-3-1.8-3-3.6c0-.9.7-1.6 1.5-1.6.6 0 1.1.3 1.5.9.4-.6.9-.9 1.5-.9.8 0 1.5.7 1.5 1.6 0 1.8-3 3.6-3 3.6z" fill="currentColor" stroke="none"/></svg>Support on Ko-fi</a>
-  </div>
-</div>
+<a class="skip" href="#book">Skip to the magazine</a>
 
-<header class="hero">
-  <div class="hero-scene" id="hero-scene" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="hero-card" data-liquid-glass>
-      <div class="hi-row"><p class="hi display">Hi, I'm</p>
-      <h1 class="logo-h1"><img src="logo-sticker.webp" alt="bunsoootchi"></h1></div>
-      <p class="lead">I make art, apps, and custom software for different devices, even for Tamagotchis and mini eReaders. Everything here is a solo project, so if something looks cute, thank you! If something breaks, please give me a minute.</p>
-      <div class="btns"><a class="btn primary" href="#apps">See my stuff</a></div>
+<nav class="ribbons" aria-label="Bookmarks">
+  <a class="ribbon" href="#who" data-spread="0"><span>Who I am</span></a>
+  <a class="ribbon" href="#made" data-spread="1"><span>What I made</span></a>
+  <a class="ribbon" href="#contact" data-spread="6"><span>Contact me</span></a>
+</nav>
+
+<main class="book" id="book">
+  <div class="slot slot-l side-l"></div>
+  <div class="slot slot-r side-r"></div>
+  <div class="gutter" aria-hidden="true"></div>
+  <button class="curl" aria-label="Turn the page"></button>
+</main>
+
+<!-- Every page in reading order. Spread n = pages 2n and 2n+1. -->
+<template id="pages">
+  <!-- 1: the 3D bunsoootchi, full bleed -->
+  <section class="page scene-page" aria-label="bunsoootchi in 3D">
+    <div class="scene-slot bleed"></div>
+  </section>
+  <!-- 2: the letter -->
+  <section class="page letter" aria-label="Who I am">
+    <div class="scene-top" aria-hidden="true"></div>
+    <div class="pad">
+      <p class="hi">Hi, I'm</p>
+      <h1><img src="book/img/logo-sticker.webp" alt="bunsoootchi"></h1>
+      <p class="dek">I make art, apps, and custom software for different devices, even for Tamagotchis and mini eReaders.</p>
+      <div class="rule"></div>
+      <p class="body">Everything here is a solo project, so if something looks cute, thank you! If something breaks, please give me a minute.</p>
+      <a class="cta" href="#made">See what I made <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
     </div>
-  </div>
-  <div class="wave"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,50 C180,95 360,5 540,40 C720,75 900,95 1080,45 C1260,0 1350,30 1440,45 L1440,90 L0,90 Z" fill="#FFFFFF"/></svg></div>
-</header>
+    <div class="foot"><span>02</span><span>Who I am</span></div>
+  </section>
 
-<section class="projects" id="apps">
-  <div class="wrap">
-    <h2 class="section-title display">Things I made</h2>
-    <p class="section-sub">Apps, games, digital goodies, and themes.</p>
-    <div class="grid">
-      <a class="card featured" href="performatively/" style="--accent:#3049B8"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/performatively.webp" alt="Performatively" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip app">Now on Android</span></div><h3>Performatively</h3><p>An e-reader for the Galaxy Z Fold 8 that shows your book's cover on the outer screen while you read.</p></div>
-      </a>
-      <a class="card" href="https://ko-fi.com/s/abc64b288d" style="--accent:#3F9E5A" target="_blank" rel="noopener"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/weddingotchi.webp?v=2" alt="Weddingotchi" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip tama">Tamagotchi</span></div><h3>Weddingotchi</h3><p>A web app to marry your Tamagotchi Meets/On to your own custom character.</p></div>
-      </a>
-      <a class="card" href="ohaiyou/" style="--accent:#E0B04A"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/ohaiyou.webp" alt="Ohaiyou" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip app">Now on Android &amp; iOS</span></div><h3>Ohaiyou</h3><p>A cozy journal with a little pet who listens.</p></div>
-      </a>
-      <a class="card" href="kinbits/" style="--accent:#D9534F"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/kinbits.webp" alt="Kinbits" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip soon">Coming soon</span></div><h3>Kinbits</h3><p>Hatch a tiny pet, dress it up, go on trips, get married, and grow a family.</p></div>
-      </a>
-      <a class="card secret" href="secret/" style="--accent:#C8372D"><span class="go">Open →</span>
-        <div class="thumb" aria-hidden="true">
-          <div class="sheet">
-            <svg class="clip" viewBox="0 0 22 50"><path d="M7 14V8a4 4 0 0 1 8 0v30a7 7 0 0 1-14 0V12" fill="none" stroke="#9AA0AE" stroke-width="2.5" stroke-linecap="round"/></svg>
-            <span class="stamp">TOP SECRET</span>
-            <div class="file-no">CASE FILE No. 0026</div>
-            <div>CODENAME: <span class="redact">nice try</span></div>
-            <div>STATUS: <span class="redact">so secret</span></div>
-            <div>BUDGET: one iced coffee</div>
-            <div>LEAKS: 0 (so far)</div>
-          </div>
-        </div>
-        <div class="body"><div class="chips"><span class="chip secret">Top secret</span></div><h3>Secret project</h3><p>I can't say much yet. It's a <span class="redact">nice try</span> for <span class="redact">not telling</span>, and it <span class="redact">stop peeking</span>.</p></div>
-      </a>
-      <a class="card" href="https://bunsoootchi.github.io/furble/" style="--accent:#29A9E0" target="_blank" rel="noopener"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/furble.webp" alt="Three Furbys with glowing eyes" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip furby">Furby</span></div><h3>FurBLE Plus</h3><p>A web app to control your Furby Connect over Bluetooth, right from Chrome.</p></div>
-      </a>
-      <a class="card" href="https://ko-fi.com/s/458d6fbcbe" style="--accent:#6FB561" target="_blank" rel="noopener"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/faceplates.webp" alt="Paradise faceplates" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip tama">Tamagotchi</span></div><h3>Paradise faceplates</h3><p>16 printable custom faceplates for Tamagotchi Paradise.</p></div>
-      </a>
-      <a class="card" href="https://ko-fi.com/s/4d63b4fb76" style="--accent:#7C80A0" target="_blank" rel="noopener"><span class="go">Open →</span>
-        <div class="thumb"><img src="art/cards/roundedraff.webp" alt="RoundedRaff" loading="lazy"></div>
-        <div class="body"><div class="chips"><span class="chip eink">E-ink</span></div><h3>RoundedRaff</h3><p>A theme for CrossPoint on the Xteink X4 e-reader.</p></div>
+  <!-- 3: contents, lead story -->
+  <section class="page contents-a" aria-label="What I made">
+    <div class="pad">
+      <h2 class="h-xl">What I&nbsp;made</h2>
+      <p class="dek">Here's everything I've made so far: apps, games, digital goodies, and themes.</p>
+      <a class="lead" href="#performatively">
+        <div class="img"><img src="./art/cards/performatively.webp" alt="" loading="lazy"><span class="num">01</span></div>
+        <div class="meta"><h3>Performatively</h3><span class="pg">p. 05</span>
+          <p class="body">My e-reader for the Galaxy Z Fold 8. You read on the big screen inside while your book's cover shows off on the outside.</p></div>
       </a>
     </div>
-  </div>
-</section>
-
-<section class="games" id="games">
-  <div class="wave-top"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0,40 C200,0 380,80 600,50 C820,20 1000,0 1200,40 C1320,64 1390,60 1440,50 L1440,90 L0,90 Z" fill="#EAF7F2"/></svg></div>
-  <div class="wrap">
-    <h2 class="display">Making art <i>and</i> software</h2>
-    <p>Small, quirky, and cozy things. Follow on Instagram for new random creations!</p>
-    <div class="collage">
-      <a class="sticker taped" style="--x:0%;--y:10px;--w:230px;--r:-9deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Ghost in a starry sky, digital painting, see more on Instagram"><img src="art/cosmic-ghost.webp" alt="Ghost in a starry sky, digital painting" loading="lazy"></a>
-      <a class="sticker no-phone" style="--x:17%;--y:0px;--w:310px;--r:5deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="My Furby collection, see more on Instagram"><img src="art/furby-collection.webp" alt="My Furby collection" loading="lazy"></a>
-      <a class="sticker" style="--x:46%;--y:-10px;--w:180px;--r:-7deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Needle-felted Detective Pikachu, see more on Instagram"><img src="art/felt-pikachu.webp" alt="Needle-felted Detective Pikachu" loading="lazy"></a>
-      <a class="sticker taped" style="--x:61%;--y:30px;--w:290px;--r:8deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="3D-printable BMO Apple Watch charging dock, see more on Instagram"><img src="art/bmo-dock.webp" alt="3D-printable BMO Apple Watch charging dock" loading="lazy"></a>
-      <a class="sticker no-phone" style="--x:83%;--y:110px;--w:175px;--r:-6deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Kyutichi doodle, see more on Instagram"><img src="art/kyutichi.webp" alt="Kyutichi doodle" loading="lazy"></a>
-      <a class="sticker no-phone" style="--x:2%;--y:235px;--w:210px;--r:7deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Pikatchi pixel art for Tamagotchi 4U, see more on Instagram"><img src="art/pikatchi-pixel.webp" alt="Pikatchi pixel art for Tamagotchi 4U" loading="lazy"></a>
-      <a class="sticker no-phone taped" style="--x:66%;--y:250px;--w:300px;--r:-5deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="3D-printable Gengar lamp shell, see more on Instagram"><img src="art/gengar-lamp.webp" alt="3D-printable Gengar lamp shell" loading="lazy"></a>
-      <a class="sticker" style="--x:25%;--y:215px;--w:430px;--r:-3deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Illustrated portrait, a commission for a friend, see more on Instagram"><img src="art/commission.webp" alt="Illustrated portrait, a commission for a friend" loading="lazy"></a>
-      <a class="sticker no-phone" style="--x:0%;--y:430px;--w:175px;--r:-10deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Pikatchi on a Tamagotchi in a crochet case, see more on Instagram"><img src="art/crochet-pikachu.webp" alt="Pikatchi on a Tamagotchi in a crochet case" loading="lazy"></a>
-      <a class="sticker taped" style="--x:14%;--y:420px;--w:250px;--r:6deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="3D game scene with the bunsoootchi astronaut, see more on Instagram"><img src="art/forest-scene.webp" alt="3D game scene with the bunsoootchi astronaut" loading="lazy"></a>
-      <a class="sticker" style="--x:41%;--y:410px;--w:220px;--r:-8deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Green pet under the moon, digital painting, see more on Instagram"><img src="art/cosmic-dino.webp" alt="Green pet under the moon, digital painting" loading="lazy"></a>
-      <a class="sticker no-phone" style="--x:61%;--y:440px;--w:310px;--r:9deg" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Repairing 2005 Furbys, see more on Instagram"><img src="art/furby-repair.webp" alt="Repairing 2005 Furbys" loading="lazy"></a>
-      <span class="note" style="left:0;top:-30px;--r:-8deg">digital paintings!</span>
-      <span class="note" style="left:24%;top:-34px;--r:4deg">my Furby gang ♥</span>
-      <span class="note" style="right:1%;top:-4px;--r:6deg">3D printables!</span>
-      <span class="note" style="left:44%;top:186px;--r:-4deg">a commission for a friend</span>
-      <span class="note" style="left:17%;top:672px;--r:-3deg">3D game stuff</span>
-      <span class="note" style="right:9%;top:652px;--r:4deg">Furby surgery 🔧</span>
+    <div class="foot"><span>03</span><span>What I made</span></div>
+  </section>
+  <!-- 4: contents, the rest -->
+  <section class="page contents-b" aria-label="More things I made">
+    <div class="pad">
+      <ol class="toc">
+        <li><a href="#ohaiyou"><span class="n">02</span><div><h3>Ohaiyou <span class="pg">p. 07</span></h3><p>A cozy journal with a little pet who listens. You tell it about your day, and it writes your diary for you.</p></div><span class="t"><img src="./art/cards/ohaiyou.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="#kinbits"><span class="n">03</span><div><h3>Kinbits <span class="pg">p. 09</span></h3><p>My tiny pet game, where you hatch a Kinbit, dress it up, and take it on day trips until it starts a family of its own.</p></div><span class="t"><img src="./art/cards/kinbits.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="#art"><span class="n">04</span><div><h3>Making art <span class="pg">p. 11</span></h3><p>Paintings, needle felting, 3D prints, and the odd Furby repair.</p></div><span class="t"><img src="./art/kyutichi.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="https://ko-fi.com/s/abc64b288d" target="_blank" rel="noopener"><span class="n">05</span><div><h3>Weddingotchi</h3><p>Marry your Tamagotchi Meets or On to a character you made yourself.</p></div><span class="t"><img src="./art/cards/weddingotchi.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="https://bunsoootchi.github.io/furble/" target="_blank" rel="noopener"><span class="n">06</span><div><h3>FurBLE Plus</h3><p>Control your Furby Connect over Bluetooth, straight from Chrome.</p></div><span class="t"><img src="./art/cards/furble.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="https://ko-fi.com/s/458d6fbcbe" target="_blank" rel="noopener"><span class="n">07</span><div><h3>Paradise faceplates</h3><p>Custom faceplates for Tamagotchi Paradise that you can print at home.</p></div><span class="t"><img src="./art/cards/faceplates.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="https://ko-fi.com/s/4d63b4fb76" target="_blank" rel="noopener"><span class="n">08</span><div><h3>RoundedRaff</h3><p>My theme for CrossPoint on the Xteink X4 e-reader.</p></div><span class="t"><img src="./art/cards/roundedraff.webp" alt="" loading="lazy"></span></a></li>
+        <li><a href="./secret/"><span class="n">09</span><div><h3>Secret project</h3><p>I can't say much yet, but it's a <span class="redact">nice try</span> for <span class="redact">not telling</span>, and it <span class="redact">stop peeking</span>.</p></div><span class="t secret-t">TOP<br>SECRET</span></a></li>
+      </ol>
     </div>
-  </div>
-</section>
+    <div class="foot"><span>04</span><span>What I made</span></div>
+  </section>
 
-<footer id="about"><div class="wrap">
-  <div class="foot-left"><a href="#"><img src="logo-sticker.webp" alt="bunsoootchi" class="foot-logo"></a></div>
-  <div class="foot-right">
-    <div class="socials">
-      <a class="icon-btn" href="https://ko-fi.com/bunsoootchi" aria-label="Support on Ko-fi" title="Ko-fi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M10 15.5s-3-1.8-3-3.6c0-.9.7-1.6 1.5-1.6.6 0 1.1.3 1.5.9.4-.6.9-.9 1.5-.9.8 0 1.5.7 1.5 1.6 0 1.8-3 3.6-3 3.6z" fill="currentColor" stroke="none"/></svg></a>
-      <a class="icon-btn" href="https://www.instagram.com/bunsoootchi/" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-      <a class="icon-btn" href="mailto:bunsoootchi@gmail.com" aria-label="Email bunsoootchi" title="Email"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+  <!-- 5: Performatively, full-bleed cover -->
+  <section class="page perf-art" aria-label="Performatively on the outer screen">
+    <div class="bleed">
+      <img src="book/img/fold-front.webp" width="928" height="738" alt="Pride and Prejudice's cover on the Fold's front screen" loading="lazy">
+      <img src="book/img/fold-inner.webp" width="1048" height="817" alt="The book open on the Fold's inner screen" loading="lazy">
     </div>
-  </div>
-</div></footer>
-<script>
-  const nav = document.querySelector("nav");
-  const heroLogo = document.querySelector(".logo-h1");
-  const update = () => nav.classList.toggle("scrolled", heroLogo.getBoundingClientRect().bottom < 80);
-  addEventListener("scroll", update, { passive: true }); update();
-</script>
-<script>
-  // Hand-drawn doodles placed in the page margins. Each shape is drawn in when it scrolls into view.
-  const SHAPES = {
-    star: ['0 0 100 100', 'M50 8 61 38 93 39 67 58 77 90 50 71 23 90 33 58 7 39 39 38Z'],
-    sparkle: ['0 0 100 100', 'M50 6c4 30 14 40 44 44-30 4-40 14-44 44-4-30-14-40-44-44 30-4 40-14 44-44Z'],
-    squiggle: ['0 0 100 60', 'M5 40c10-30 25-30 22 0s14 30 20 0 16-30 22 0 14 30 26-10'],
-    arrow: ['0 0 160 80', 'M6 60c30 10 50-40 30-44S20 50 50 52s60-30 100-14M138 26l13 12-16 8'],
-    spiral: ['0 0 100 100', 'M50 50c0-6 8-6 8 0s-12 10-16 0 10-20 22-8 4 30-18 28-26-28 0-36 40 6 30 34'],
-    heart: ['0 0 100 100', 'M50 85S12 60 12 35c0-12 9-20 19-20 9 0 15 6 19 13 4-7 10-13 19-13 10 0 19 8 19 20 0 25-38 50-38 50Z'],
-    zigzag: ['0 0 100 40', 'M5 30 20 10 35 30 50 10 65 30 80 10 95 30'],
-    loop: ['0 0 100 100', 'M20 50c0-25 60-32 65-5 4 22-35 35-55 22-15-10-6-35 25-38']
-  };
-  // [section, shape, css position, width, rotation, extra classes]
-  const PLACES = [
-    ['.hero', 'sparkle', 'left:3%;top:170px', 46, -8, 'gutter'],
-    ['.hero', 'heart', 'right:4%;top:120px', 44, 10, 'green gutter'],
-    ['.hero', 'squiggle', 'left:47%;top:610px', 80, -6, 'desk'],
-    ['.hero', 'loop', 'right:7%;top:560px', 70, 0, 'desk'],
-    ['.projects', 'star', 'left:2.5%;top:90px', 56, -10, 'gutter'],
-    ['.section-title', 'arrow', '', 90, 6, 'inline desk'],
-    ['.projects', 'zigzag', 'right:3%;top:150px', 70, -12, 'green gutter'],
-    ['.projects', 'spiral', 'left:2%;top:620px', 60, 0, 'gutter'],
-    ['.projects', 'sparkle', 'right:2.5%;top:760px', 44, 12, 'gutter'],
-    ['.projects', 'squiggle', 'left:3%;top:1080px', 70, 8, 'green gutter'],
-    ['.games', 'heart', 'left:9%;top:110px', 46, -12, 'green desk'],
-    ['.games', 'sparkle', 'right:10%;top:90px', 44, 8, 'desk'],
-    ['.games', 'star', 'left:47%;top:420px', 60, 4, 'desk'],
-    ['.games', 'squiggle', 'right:3%;top:640px', 70, -6, 'gutter'],
-    ['.games', 'spiral', 'left:2%;top:760px', 56, 0, 'green gutter'],
-    ['footer', 'squiggle', 'left:42%;top:40px', 64, -4, 'desk'],
-    ['footer', 'sparkle', 'left:58%;top:70px', 32, 10, 'green desk']
-  ];
-  const seen = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('drawn'); seen.unobserve(e.target); }
-  }), { threshold: .4 });
-  PLACES.forEach(([where, shape, pos, w, r, cls], i) => {
-    const [box, d] = SHAPES[shape];
-    const el = document.createElement('span');
-    el.className = 'scribble ' + cls;
-    el.setAttribute('aria-hidden', 'true');
-    const loop = [2, 3, 5][Math.floor(Math.random() * 3)];
-    el.style.cssText = `${pos};width:${w}px;--r:${r}deg;--d:${7 + (i % 4)}s;--delay:-${i * 1.3}s;--loop:${loop}s;--ldelay:${(Math.random() * .6).toFixed(2)}s`;
-    el.innerHTML = `<svg viewBox="${box}"><path pathLength="1" d="${d}"/></svg>`;
-    document.querySelector(where).appendChild(el);
-    seen.observe(el);
-  });
+  </section>
+  <!-- 6: Performatively, story -->
+  <section class="page feature" aria-label="Performatively">
+    <div class="pad">
+      <h2 class="h-l">Let the world know what you're reading.</h2>
+      <p class="dek">I made Performatively for the Galaxy Z Fold 8, so you can read on the big screen while your book's cover sits on the outside for the whole train to see.</p>
+      <p class="pull">Reading was always cool. Now it's visible.</p>
+      <div class="badges">
+        <a class="badge gp" href="https://play.google.com/store/apps/details?id=com.bunsoootchi.performatively" target="_blank" rel="noopener"><img src="./performatively/img/google-play-badge.png" alt="Get it on Google Play"></a>
+        <a class="cta" href="./performatively/">Visit the Performatively page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      </div>
+      <a class="folio-note" href="https://foliolauncher.com" target="_blank" rel="noopener"><img src="./performatively/img/folio-icon.png" alt="">It's also featured in the Folio Launcher Market</a>
+    </div>
+    <div class="foot"><span>06</span><span>Performatively</span></div>
+  </section>
 
-  // Hide any doodle that would sit on top of text or pictures at the current screen size.
-  const SOLID = 'h1, h2, h3, p, .btn, .note, .navlinks a, .card, .sticker, .logo-h1 img, .mascot img, .chip, .icon-btn, .foot-logo';
-  function keepScribblesClear() {
-    const solids = [...document.querySelectorAll(SOLID)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
-    document.querySelectorAll('.scribble:not(.inline)').forEach(sc => {
-      sc.classList.remove('covered');
-      const r = sc.getBoundingClientRect(), pad = 10;
-      if (!r.width) return;
-      const hit = solids.some(o => r.left - pad < o.right && r.right + pad > o.left && r.top - pad < o.bottom && r.bottom + pad > o.top);
-      sc.classList.toggle('covered', hit);
-    });
-  }
-  let clearTimer;
-  addEventListener('resize', () => { clearTimeout(clearTimer); clearTimer = setTimeout(keepScribblesClear, 150); });
-  addEventListener('load', keepScribblesClear);
-  document.fonts && document.fonts.ready.then(keepScribblesClear);
-</script>
-<script>
-  // Fade elements in the first time they scroll into view. Siblings come in one after another.
-  window.revealReady = true;
-  const revealItems = [...document.querySelectorAll('.hero .hi, .logo-h1, .hero .lead, .hero .btns, .mascot, .section-title, .section-sub, .card, .games h2, .games p, .sticker, footer .foot-left, footer .foot-right')];
-  const reveal = new IntersectionObserver(entries => {
-    entries.filter(e => e.isIntersecting).forEach((e, i) => {
-      const el = e.target;
-      const delay = Math.min(i * 70, 420);
-      el.style.transitionDelay = delay + 'ms';
-      el.classList.add('in');
-      // drop the delay afterwards so hover effects stay instant
-      setTimeout(() => { el.style.transitionDelay = ''; }, delay + 700);
-      reveal.unobserve(el);
-    });
-  }, { threshold: .15, rootMargin: '0px 0px -40px 0px' });
-  revealItems.forEach(el => reveal.observe(el));
-</script>
-<script>
-  // Hint that cards and collage pictures are clickable: now and then, one visible piece plays its hover effect by itself.
-  // Random order, one at a time, and every piece gets a turn before any repeats.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const groups = [document.querySelectorAll('.card'), document.querySelectorAll('.collage .sticker')]
-      .map(list => ({ all: [...list], bag: [] }));
-    const onScreen = el => {
-      const r = el.getBoundingClientRect();
-      return getComputedStyle(el).display !== 'none' && r.top > 60 && r.bottom < innerHeight - 20;
-    };
-    let userHovering = false;
-    document.addEventListener('pointerover', e => { userHovering = !!e.target.closest('.card, .sticker'); });
-    function nextDemo() {
-      setTimeout(nextDemo, 2500 + Math.random() * 2500);
-      if (document.hidden || userHovering) return;
-      const live = groups.filter(g => g.all.some(onScreen));
-      if (!live.length) return;
-      const g = live[Math.floor(Math.random() * live.length)];
-      if (!g.bag.some(onScreen)) g.bag = g.all.filter(onScreen).concat(g.bag.filter(el => !onScreen(el)));
-      const choices = g.bag.filter(onScreen);
-      const el = choices[Math.floor(Math.random() * choices.length)];
-      g.bag.splice(g.bag.indexOf(el), 1);
-      el.classList.add('demo-hover');
-      setTimeout(() => el.classList.remove('demo-hover'), 1400);
-    }
-    setTimeout(nextDemo, 2500);
-  }
-</script>
-<!-- Visitor counts with GoatCounter: no cookies, no personal data. -->
-<script data-goatcounter="https://bunsoootchi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>
-  // phone menu: open with the menu button, close only with the close button (or after jumping to Apps on this page)
-  (() => {
-    const menu = document.getElementById('phone-menu'), open = document.querySelector('.menu-btn'), close = menu.querySelector('.pm-close');
-    const show = () => { menu.hidden = false; document.documentElement.style.overflow = 'hidden';
-      requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('open'))); close.focus(); };
-    const hide = () => { menu.classList.remove('open'); document.documentElement.style.overflow = ''; open.focus();
-      setTimeout(() => { if (!menu.classList.contains('open')) menu.hidden = true; }, 300); };
-    open.addEventListener('click', show); close.addEventListener('click', hide);
-    menu.querySelector('a[href="#apps"]').addEventListener('click', hide);
-  })();
-</script>
-<script src="liquid-glass.js?v=4" defer></script>
+  <!-- 7: Ohaiyou, story -->
+  <section class="page feature ohaiyou-text" aria-label="Ohaiyou">
+    <div class="pad">
+      <h2 class="h-l">A cozy journal with a pet who listens.</h2>
+      <p class="dek">Tell your pet about your day, and Ohaiyou turns your chat into a diary entry for you.</p>
+      <div class="pets">
+        <button class="pet" aria-label="Say hi to Milo"><img src="./ohaiyou/img/pet-milo.webp" alt=""></button>
+        <button class="pet" aria-label="Say hi to the dino"><img src="./ohaiyou/img/pet-dino.webp" alt=""></button>
+        <button class="pet" aria-label="Say hi to the pink slime"><img src="./ohaiyou/img/pet-slime-pink.webp" alt=""></button>
+        <button class="pet" aria-label="Say hi to the bat"><img src="./ohaiyou/img/pet-bat.webp" alt=""></button>
+        <button class="pet" aria-label="Say hi to Sprout"><img src="./ohaiyou/img/pet-sprout.webp" alt=""></button>
+      </div>
+      <p class="tap">Tap a pet to say hi</p>
+      <div class="badges" style="margin-top:auto">
+        <a class="badge" href="https://apps.apple.com/app/ohaiyou-pet-journal/id6824580115" target="_blank" rel="noopener"><img src="./ohaiyou/img/app-store-badge.svg" alt="Download on the App Store"></a>
+        <a class="badge gp" href="https://play.google.com/store/apps/details?id=com.bunsoootchi.ohaiyou" target="_blank" rel="noopener"><img src="./performatively/img/google-play-badge.png" alt="Get it on Google Play"></a>
+        <a class="cta" href="./ohaiyou/">Visit the Ohaiyou page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+    <div class="foot"><span>07</span><span>Ohaiyou</span></div>
+  </section>
+  <!-- 8: Ohaiyou: the clip on a phone taped into a journal, with the app's pets and mood tags stuck around it like stickers -->
+  <section class="page oh-video" aria-label="Ohaiyou pet">
+    <div class="oh-stage">
+      <div class="oh-phone">
+        <img class="oh-st oh-journal" src="./ohaiyou/img/icon-journal.png" alt="">
+        <img class="oh-st oh-peek" src="./ohaiyou/img/pet-bat.webp" alt="">
+        <div class="screen"><video data-autoplay muted loop playsinline preload="none" poster="book/img/ohaiyou-pet.webp" src="book/img/ohaiyou-pet.mp4"></video></div>
+        <i class="oh-tape t1" aria-hidden="true"></i><i class="oh-tape t2" aria-hidden="true"></i>
+        <span class="oh-chip happy" aria-hidden="true"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 5.2q2-2.6 4 0M13 5.2q2-2.6 4 0M7.6 8.4q2.4 2 4.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>happy</span>
+        <span class="oh-chip calm" aria-hidden="true"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 5.2q2-2.6 4 0M13 5.2q2-2.6 4 0M7.6 8.4q2.4 2 4.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>calm</span>
+        <span class="oh-chip excited" aria-hidden="true"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 5.2q2-2.6 4 0M13 5.2q2-2.6 4 0M7.6 8.4q2.4 2 4.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>excited</span>
+        <img class="oh-st oh-spark" src="./ohaiyou/img/icon-sparkle.png" alt="">
+        <button class="oh-pet p1" aria-label="Say hi to Milo"><img src="./ohaiyou/img/pet-milo.webp" alt=""></button>
+        <button class="oh-pet p2" aria-label="Say hi to the blue slime"><img src="./ohaiyou/img/pet-slime-blue.webp" alt=""></button>
+        <button class="vctl" aria-label="Pause video"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9: Kinbits, full-page video -->
+  <section class="page kb-video" aria-label="Kinbits in motion">
+    <img class="kb-bg" src="./kinbits/img/room-home.webp" alt="">
+    <div class="kb-stage">
+      <div class="kb-phone">
+        <div class="screen"><video data-autoplay muted loop playsinline preload="none" poster="./kinbits/img/clip-home.webp" src="./kinbits/img/clip-home.mp4"></video></div>
+        <img class="kb-peek" src="./kinbits/img/kid-12x03-6.webp" alt="">
+        <img class="kb-fg l flip" src="./kinbits/img/hero-19-r.webp" alt="">
+        <img class="kb-fg r flip" src="./kinbits/img/hero-12-l.webp" alt="">
+        <button class="vctl" aria-label="Pause video"></button>
+      </div>
+      <div class="places" role="group" aria-label="Pick a place to visit">
+        <span class="label">Pick a place to visit</span>
+        <button class="place" aria-pressed="true" data-clip="home"><img src="book/img/kb-home.webp" alt=""><span>Home</span></button>
+        <button class="place" aria-pressed="false" data-clip="beach"><img src="book/img/kb-beach.webp" alt=""><span>Beach</span></button>
+        <button class="place" aria-pressed="false" data-clip="funfair"><img src="book/img/kb-funfair.webp" alt=""><span>Funfair</span></button>
+        <button class="place" aria-pressed="false" data-clip="evening"><img src="book/img/kb-evening.webp" alt=""><span>Evening</span></button>
+      </div>
+    </div>
+  </section>
+  <!-- 10: Kinbits, story -->
+  <section class="page feature kb-text" aria-label="Kinbits">
+    <div class="pad">
+      <h2 class="h-l">Raise a tiny Kinbit family.</h2>
+      <p class="dek">Hatch a Kinbit, dress it up, take it on day trips, and watch it start a family of its own.</p>
+      <p class="body">Kinbits is coming soon to iOS and Android.</p>
+      <div class="badges" style="margin-top:5cqh">
+        <a class="cta solid" href="./kinbits/#waitlist">Join the waitlist</a>
+        <a class="cta" href="./kinbits/">Visit the Kinbits page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      </div>
+      <div class="wardrobe" aria-hidden="true">
+        <img src="./kinbits/img/wear-frog.webp" alt="">
+        <img src="./kinbits/img/wear-pirate.webp" alt="">
+        <img src="./kinbits/img/wear-party.webp" alt="">
+        <img src="./kinbits/img/wear-flowers.webp" alt="">
+      </div>
+    </div>
+    <div class="foot"><span>10</span><span>Kinbits</span></div>
+  </section>
+
+  <!-- 11: art opener -->
+  <section class="page art-a" aria-label="Making art">
+    <div class="pad">
+      <h2 class="h-xl">Making art</h2>
+      <p class="dek">Small, quirky, and cozy things. Follow on Instagram for new random creations!</p>
+      <a class="art-feature" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Kyutichi doodle, on Instagram"><img src="book/img/kyutichi.webp" width="1400" height="1400" alt="" loading="lazy"></a>
+    </div>
+    <div class="foot"><span>11</span><span>Making art</span></div>
+  </section>
+  <!-- 12: art spread: every piece whole, never bigger than its real size; the script lays the rows out to fill the page -->
+  <section class="page art-b" aria-label="More art">
+    <div class="mosaic">
+      <a class="tile panel" style="background:#E4E2F6" data-k="ghost" data-w="599" data-h="599" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Ghost in a starry sky, on Instagram"><img src="./art/cosmic-ghost.webp" alt="" loading="lazy"></a>
+      <a class="tile" data-k="furbys" data-w="700" data-h="384" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="My Furby collection, on Instagram"><img src="./art/furby-collection.webp" alt="" loading="lazy"></a>
+      <a class="tile" data-k="pika" data-w="463" data-h="700" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Needle-felted Detective Pikachu, on Instagram"><img src="./art/felt-pikachu.webp" alt="" loading="lazy"><span class="cap">Needle-felted Detective Pikachu</span></a>
+      <a class="tile" data-k="bmo" data-w="700" data-h="392" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="BMO Apple Watch charging dock, on Instagram"><img src="./art/bmo-dock.webp" alt="" loading="lazy"><span class="cap">A BMO charging dock for the Apple Watch</span></a>
+      <a class="tile" data-k="pixel" data-w="699" data-h="700" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Pikatchi pixel art, on Instagram"><img src="./art/pikatchi-pixel.webp" alt="" loading="lazy"></a>
+      <a class="tile" data-k="gengar" data-w="700" data-h="392" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Gengar lamp shell, on Instagram"><img src="./art/gengar-lamp.webp" alt="" loading="lazy"><span class="cap">A Gengar lamp shell</span></a>
+      <a class="tile" data-k="portrait" data-w="900" data-h="354" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Illustrated portrait commission, on Instagram"><img src="./art/commission.webp" alt="" loading="lazy"><span class="cap">A portrait commission</span></a>
+      <a class="tile" data-k="crochet" data-w="470" data-h="636" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Pikatchi in a crochet case, on Instagram"><img src="./art/crochet-pikachu.webp" alt="" loading="lazy"></a>
+      <a class="tile" data-k="forest" data-w="640" data-h="640" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="3D game scene with the bunsoootchi astronaut, on Instagram"><img src="./art/forest-scene.webp" alt="" loading="lazy"></a>
+      <a class="tile panel" style="background:#DDEFE3" data-k="dino" data-w="599" data-h="599" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Green pet under the moon, on Instagram"><img src="./art/cosmic-dino.webp" alt="" loading="lazy"></a>
+      <a class="tile" data-k="repair" data-w="700" data-h="449" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Repairing 2005 Furbys, on Instagram"><img src="./art/furby-repair.webp" alt="" loading="lazy"><span class="cap">Fixing up 2005 Furbys</span></a>
+      <a class="tile more" data-k="more" data-w="2000" data-h="2000" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener">More on Instagram<span>@bunsoootchi</span></a>
+    </div>
+  </section>
+
+  <!-- 13: contact -->
+  <section class="page contact" aria-label="Contact me">
+    <div class="pad">
+      <h2 class="h-xl">Contact me</h2>
+      <p class="dek">Found a bug, or just want to say hi? Here's where to find me.</p>
+      <ul class="colophon">
+        <li><a href="mailto:bunsoootchi@gmail.com"><span class="label">Email</span><span class="v">bunsoootchi@gmail.com</span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
+        <li><a href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener"><span class="label">Instagram</span><span class="v">@bunsoootchi</span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
+        <li><a href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener"><span class="label">Ko-fi</span><span class="v">Support on Ko-fi<small>Tips are always welcome. Thank you!</small></span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
+      </ul>
+    </div>
+    <div class="foot"><span>13</span><span>Contact me</span></div>
+  </section>
+  <!-- 14: back cover -->
+  <section class="page backcover" aria-label="The end">
+    <div class="inner"><img src="./mascot.webp" alt="" loading="lazy"><p>The end, for now</p></div>
+    <div class="foot on-dark"><span>14</span><span>© 2026 bunsoootchi</span></div>
+  </section>
+</template>
+
 <script type="module">
-  // live 3D hero; if WebGL or loading fails, the plain sky color stays
-  import {startHero} from './art/hero3d/hero3d.js?v=29';
-  const box = document.getElementById('hero-scene');
-  // on wide screens, push the fighters right of the card (share of the frame width)
-  // how far to push the fighters right of the card: grows with the card's right edge, so on ultra-wide screens they sit in the middle
-  const card = document.querySelector('.hero-card'); let cardShift = 0;
-  const stacked = matchMedia('(max-width: 760px), (max-width: 1180px) and (max-aspect-ratio: 16/10), (pointer: coarse) and (max-width: 1600px) and (max-aspect-ratio: 7/4)');   // phones and small tablets: card sits on the soil below the fighters
-  const measure = () => { const w = innerWidth; cardShift = !stacked.matches && w > 900 ? Math.max(0, card.getBoundingClientRect().right / w - 0.21) : 0; };
-  measure(); addEventListener('resize', measure);
-  startHero(box, {offsetForCard: () => cardShift, raise: () => !stacked.matches ? 0 : innerWidth <= 760 ? 0.12 : -0.02}).catch(() => {});   // tablets: fighters sit lower, clear of the nav
+/* ---------- pages ---------- */
+const book = document.getElementById('book');
+const slotL = book.querySelector('.slot-l'), slotR = book.querySelector('.slot-r'), curlBtn = book.querySelector('.curl');
+const slotU = document.createElement('div'); slotU.className = 'slot slot-u'; book.insertBefore(slotU, slotL);
+const shade = document.createElement('div'); shade.className = 'cshadow'; shade.hidden = true;
+const back = document.createElement('div'); back.className = 'cback'; shade.append(back); book.append(shade);
+// nothing past the first spread downloads until its page is near (see warm): pictures wait as lazy, video stills wait in data-poster
+{ const tpl = document.getElementById('pages').content, all = [...tpl.children].filter(n => n.classList && n.classList.contains('page'));
+  all.slice(2).forEach(p => { p.querySelectorAll('img:not([loading])').forEach(i => { i.loading = 'lazy'; });
+    p.querySelectorAll('video[poster]').forEach(v => { v.dataset.poster = v.getAttribute('poster'); v.removeAttribute('poster'); }); }); }
+const pages = [...document.getElementById('pages').content.children].filter(n => n.classList && n.classList.contains('page')).map(p => document.importNode(p, true));
+const SPREADS = pages.length / 2;
+const ids = ['who', 'made', 'performatively', 'ohaiyou', 'kinbits', 'art', 'contact'];
+const ribbons = [...document.querySelectorAll('.ribbon')];
+const single = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let mode = single.matches ? 'one' : 'two';
+let cur = 0;      // two pages: spread; one page: page
+let C = null;     // the page that is curling right now
+
+const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.setAttribute('aria-hidden', 'true');
+// one page at a time: the 3D scene sits on top of the intro, so the first page is never only the scene
+const seq = () => mode === 'two' ? pages : pages.slice(1);
+const maxPos = () => mode === 'two' ? SPREADS - 1 : seq().length - 1;
+const spreadOf = pos => mode === 'two' ? pos : Math.floor((pos + 1) / 2);
+const posOfSpread = s => mode === 'two' ? s : (s === 0 ? 0 : 2 * s - 1);
+function mountScene() {
+  (mode === 'one' ? pages[1].querySelector('.scene-top') : pages[0].querySelector('.scene-slot')).append(sceneBox);
+}
+
+function show(slot, page) {
+  if (!page) { slot.replaceChildren(); return; }
+  ensureArt(page);
+  if (slot.firstElementChild !== page) slot.replaceChildren(page);
+}
+function settle() {
+  if (mode === 'two') { show(slotL, pages[2 * cur]); show(slotR, pages[2 * cur + 1]); }
+  else { show(slotR, seq()[cur]); slotL.replaceChildren(); }
+  curlBtn.hidden = cur >= maxPos();
+  markRibbons(cur);
+  history.replaceState(null, '', '#' + ids[spreadOf(cur)]);
+  warm(cur, cur); playVisible();
+  idle(() => warm(cur - 1, cur + 2));
+}
+// the bookmark for a page: its tab drops and turns blue (right away on a click, before the page has turned)
+function markRibbons(pos) {
+  const s = spreadOf(pos), mark = s >= 6 ? 6 : s >= 1 ? 1 : 0;
+  ribbons.forEach(r => r.setAttribute('aria-current', String(+r.dataset.spread === mark)));
+}
+// pictures load only for the pages near the open one (and every page a bookmark flight passes), so the first visit stays light
+const pagesAt = pos => pos < 0 || pos > maxPos() ? [] : mode === 'two' ? [pages[2 * pos], pages[2 * pos + 1]] : [seq()[pos]];
+function warm(from, to) {
+  for (let p = Math.min(from, to); p <= Math.max(from, to); p++)
+    pagesAt(p).forEach(pg => { if (!pg) return; ensureArt(pg);
+      pg.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager';
+        if (!(i.complete && i.naturalWidth)) { i.classList.add('wait'); i.addEventListener('load', () => i.classList.remove('wait'), {once: true}); } });
+      pg.querySelectorAll('video[data-poster]').forEach(v => { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); }); });
+}
+const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+function playVisible() {
+  const moving = C && C.kind !== 'peel';
+  const vis = moving ? [...book.querySelectorAll('.slot > .page')] : mode === 'two' ? [pages[2 * cur], pages[2 * cur + 1]] : [seq()[cur]];
+  pages.forEach(p => p.querySelectorAll('video[data-autoplay]').forEach(v => {
+    const on = vis.includes(p) && !v.dataset.paused && !reduce.matches;
+    if (on) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+  }));
+}
+
+/* ---------- the curl, copied from the Performatively app's page turn ----------
+   The fold is the line halfway between the page's edge and where the finger pulled it to.
+   Everything past the fold is mirrored over it as the back of the page, with a soft shadow.
+   A fold is kept as two numbers: where it crosses the top (xt) and the bottom (xb) of the page,
+   measured in the turning page's own frame (spine at `hinge`, free edge at `Wc`). */
+function snapshot(page) {
+  ensureArt(page);
+  const c = page.cloneNode(true);
+  // a picture still loading would show as a broken image on the turning page: leave its space blank instead
+  const copyImgs = c.querySelectorAll('img');
+  page.querySelectorAll('img').forEach((im, i) => { if (!(im.complete && im.naturalWidth)) copyImgs[i].style.visibility = 'hidden'; });
+  const live = [...page.querySelectorAll('video, canvas')], copies = [...c.querySelectorAll('video, canvas')];
+  live.forEach((el, i) => {
+    let url = '';
+    try {
+      const w = el.videoWidth || el.width, h = el.videoHeight || el.height;
+      if (w && h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(el, 0, 0, w, h); url = cv.toDataURL('image/jpeg', .8); }
+    } catch (e) {}
+    url = url || el.getAttribute('poster') || '';
+    const cs = getComputedStyle(el);
+    const rep = document.createElement(url ? 'img' : 'div');
+    if (url) { rep.src = url; rep.alt = ''; }
+    rep.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:${el.tagName === 'VIDEO' ? cs.objectFit : 'cover'};object-position:${cs.objectPosition}`;
+    copies[i].replaceWith(rep);
+  });
+  c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  c.inert = true; c.style.clipPath = '';
+  return c;
+}
+function placeU(left, width, over, side) {
+  slotU.style.left = left; slotU.style.width = width;
+  slotU.classList.toggle('over', over);
+  slotU.classList.remove('side-l', 'side-r'); slotU.classList.add(side);
+}
+function setBack(clone, mirrored, side, tint, left, width) {
+  const wrap = document.createElement('div'); wrap.className = side;
+  wrap.style.cssText = `position:absolute;top:0;height:100%;left:${left}px;width:${width}px;${mirrored ? 'transform:scaleX(-1);' : ''}`;
+  clone.style.position = 'absolute'; clone.style.inset = '0';
+  const t = document.createElement('div'); t.className = 'tint'; t.style.background = tint;
+  wrap.append(clone, t); back.replaceChildren(wrap);
+}
+// build the layers for a turn from `cur` to `target`
+function prepare(target) {
+  const fwd = target > cur, H = innerHeight;
+  const c = {target, fwd, H, kind: 'peel', e: null, v: [0, 0]};
+  if (mode === 'two') {
+    const W = innerWidth / 2;
+    Object.assign(c, {W, Wc: 2 * W, hinge: W, mirror: !fwd, oneBack: false});
+    c.frontEl = fwd ? pages[2 * cur + 1] : pages[2 * cur]; c.frontLeft = fwd ? W : 0;
+    placeU(fwd ? '50%' : '0', '50%', false, fwd ? 'side-r' : 'side-l');
+    show(slotU, fwd ? pages[2 * target + 1] : pages[2 * target]);
+    // the back of the turning page is the page that will lie on the other side of the spine
+    setBack(snapshot(fwd ? pages[2 * target] : pages[2 * target + 1]), true, fwd ? 'side-l' : 'side-r', 'rgba(21,23,42,.04)', fwd ? W : 0, W);
+  } else {
+    const W = innerWidth, S = seq();
+    Object.assign(c, {W, Wc: W, hinge: 0, mirror: false, oneBack: !fwd});
+    placeU('0', '100%', !fwd, 'side-r');
+    show(slotU, S[target]);
+    c.frontEl = fwd ? S[cur] : S[target]; c.frontLeft = 0;
+    // one page at a time: the page's own text shows faintly through its back, like thin paper
+    setBack(snapshot(c.frontEl), false, 'side-r', 'rgba(255,255,255,.7)', 0, W);
+  }
+  c.flat = [c.Wc + H, c.Wc];            // a fold through the bottom corner: nothing turned yet
+  c.turned = [c.hinge, c.hinge];        // folded at the spine: fully turned
+  c.mid = [1.5 * c.Wc, c.Wc / 2];       // the app's halfway pose, peeling from the bottom corner
+  c.e = (c.oneBack ? c.turned : c.flat).slice();
+  return c;
+}
+const corner = (c, s) => [c.Wc + c.H - s, c.Wc - s];
+function clipPoly(poly, f) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a);
+    if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+  }
+  return out;
+}
+const poly = pts => pts.length < 3 ? 'polygon(0 0, 0 0, 0 0)' : 'polygon(' + pts.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',') + ')';
+function draw(c) {
+  const {hinge, Wc, H} = c;
+  const xt = Math.max(hinge, c.e[0]), xb = Math.max(hinge, c.e[1]);
+  if (xt >= Wc - .3 && xb >= Wc - .3) { c.frontEl.style.clipPath = ''; shade.hidden = true; return; }
+  const rect = [[hinge, 0], [Wc, 0], [Wc, H], [hinge, H]];
+  const side = p => (xb - xt) * p[1] - H * (p[0] - xt);
+  const ref = Math.sign(side([hinge - 1, H / 2])) || 1;
+  const X = x => c.mirror ? Wc - x : x;
+  const front = clipPoly(rect, p => side(p) * ref).map(p => [X(p[0]) - c.frontLeft, p[1]]);
+  const backP = clipPoly(rect, p => -side(p) * ref).map(p => [X(p[0]), p[1]]);
+  c.frontEl.style.clipPath = poly(front);
+  if (backP.length < 3) { shade.hidden = true; return; }
+  shade.hidden = false;
+  back.style.clipPath = poly(backP);
+  // mirror across the fold line, in screen space
+  const x1 = X(xt), x2 = X(xb), dx = x2 - x1, dy = H, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const a = ux * ux - uy * uy, b = 2 * ux * uy, d = uy * uy - ux * ux;
+  back.style.transform = `matrix(${a},${b},${b},${d},${x1 - a * x1},${-b * x1})`;
+}
+function finish(c, done) {
+  c.frontEl.style.clipPath = ''; shade.hidden = true; back.replaceChildren(); back.style.clipPath = '';
+  slotU.replaceChildren(); slotU.classList.remove('over');
+  book.classList.remove('turning');
+  C = null; peel.s = 0; peel.v = 0; peel.t0 = performance.now();
+  if (done) cur = c.target;
+  settle();
+  if (done && flight) flyStep();
+}
+function begin(target, kind) {
+  if (C && C.kind !== 'peel') return null;
+  if (target < 0 || target > maxPos() || target === cur) return null;
+  if (C && C.target !== target) { const old = C; C = null; finish(old, false); }
+  if (!C) C = prepare(target);
+  C.kind = kind; book.classList.add('turning'); curlBtn.hidden = true;
+  playVisible();
+  return C;
+}
+
+/* the loop: springs like the app (critically damped, stiffness 1500), keyframed taps (450 ms) */
+const K = 1500, D = 2 * Math.sqrt(K);
+const peel = {s: 0, v: 0, t0: performance.now(), hover: false};
+function spring(c, goal, dt) {
+  const n = 4, h = dt / n;
+  for (let k = 0; k < n; k++) for (let i = 0; i < 2; i++) {
+    const acc = -K * (c.e[i] - goal[i]) - D * c.v[i];
+    c.v[i] += acc * h; c.e[i] += c.v[i] * h;
+  }
+}
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.034, (now - last) / 1000); last = now;
+  if (C && C.kind === 'keys') {
+    const t = Math.min(1, (now - C.t0) / C.dur), k = C.frames;
+    C.e = t < k.m ? lerp(k.a, k.b, t / k.m) : lerp(k.b, k.c, (t - k.m) / (1 - k.m));
+    draw(C);
+    if (t >= 1) finish(C, true);
+  } else if (C && (C.kind === 'drag' || C.kind === 'spring')) {
+    spring(C, C.goal, dt); draw(C);
+    if (C.kind === 'spring' && Math.abs(C.e[0] - C.goal[0]) + Math.abs(C.e[1] - C.goal[1]) < .6 && Math.abs(C.v[0]) + Math.abs(C.v[1]) < 20) finish(C, C.done);
+  } else stepPeel(now, dt);
+  requestAnimationFrame(loop);
+}
+// the lower-right corner lifts now and then, as if the page wants to turn
+function stepPeel(now, dt) {
+  const can = cur < maxPos() && !reduce.matches && !document.hidden && !dragging;
+  let goal = 0;
+  if (can) {
+    if (peel.hover) goal = mode === 'two' ? 120 : 84;
+    else {
+      const ph = ((now - peel.t0) / 4200) % 1;
+      if (ph > .45) goal = (mode === 'two' ? 70 : 48) * Math.pow(Math.sin((ph - .45) / .55 * Math.PI), 1.4);
+    }
+  }
+  const k = 260, d = 2 * Math.sqrt(k);
+  peel.v += (-k * (peel.s - goal) - d * peel.v) * dt; peel.s += peel.v * dt;
+  if (peel.s > .5) {
+    if (!C) C = prepare(cur + 1);
+    C.e = corner(C, peel.s); draw(C);
+  } else if (C && C.kind === 'peel') draw(Object.assign(C, {e: C.flat.slice()}));
+}
+requestAnimationFrame(loop);
+
+function keysTurn(target, ms) {
+  const c = begin(target, 'keys'); if (!c) return;
+  const dur = reduce.matches ? 1 : ms || 450 * (mode === 'two' ? 1.35 : 1);
+  if (c.oneBack) c.frames = {a: c.turned, b: c.mid, c: c.flat, m: 2 / 3};
+  else c.frames = {a: c.e.slice(), b: c.mid, c: c.turned, m: 1 / 3};
+  c.t0 = performance.now(); c.dur = dur;
+  markRibbons(flight ? flight.to : target);
+}
+const goTo = t => keysTurn(Math.max(0, Math.min(maxPos(), t)));
+// bookmarks and contents links: flip every page in between, quickly, one after another (about a second in all)
+let flight = null;
+function flyTo(t) {
+  t = Math.max(0, Math.min(maxPos(), t));
+  if (flight) { flight.to = t; markRibbons(t); warm(cur, t); return; }
+  const n = Math.abs(t - cur);
+  if (n <= 1) { goTo(t); return; }
+  if (C && C.kind !== 'peel') return;
+  flight = {to: t, ms: Math.max(110, Math.min(260, 1100 / n))};
+  warm(cur, t);
+  flyStep();
+}
+function flyStep() {
+  if (!flight) return;
+  if (cur === flight.to) { flight = null; return; }
+  const left = Math.abs(flight.to - cur), base = 450 * (mode === 'two' ? 1.35 : 1);
+  keysTurn(cur + Math.sign(flight.to - cur), left === 1 ? Math.min(base, flight.ms * 2.2) : flight.ms);   // the last page settles slower
+  if (!C) flight = null;
+}
+const next = () => goTo(cur + 1), prev = () => goTo(cur - 1);
+
+/* ---------- drag sideways anywhere (and swipe up or down on phones) ---------- */
+let drag = null, swallow = false, dragging = false;
+book.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || (C && C.kind !== 'peel') || e.target.closest('.vctl')) return;
+  drag = {x0: e.clientX, y0: e.clientY, id: e.pointerId, c: null, decided: false, hist: []};
+  dragging = true;
+});
+// the page edge follows the finger's movement, like the app's "page edge" drag
+function dragGoal(d, x, y) {
+  const c = d.c, dx = x - d.x0, dxf = c.mirror ? -dx : dx;
+  const base = c.oneBack ? c.Wc - 2 * c.W : c.Wc;
+  const ex = Math.max(c.Wc - 2 * c.W, Math.min(c.Wc, base + dxf * d.k));
+  const gx = c.Wc, gy = d.y0, fx = ex, fy = y;
+  const vx = gx - fx, vy = gy - fy;
+  if (Math.hypot(vx, vy) < .5) return c.flat.slice();
+  const mx = fx + vx / 2, my = fy + vy / 2, rx = -vy, ry = vx;   // the fold: through the midpoint, square to the pull
+  if (Math.abs(ry) < 1e-3 * Math.hypot(rx, ry)) return c.flat.slice();
+  const xAt = yy => mx + (yy - my) * rx / ry;
+  const lim = 4 * c.Wc;
+  return [Math.max(-lim, Math.min(lim, xAt(0))), Math.max(-lim, Math.min(lim, xAt(c.H)))];
+}
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (!drag.decided) {
+    if (Math.hypot(dx, dy) < 10) return;
+    drag.decided = true; swallow = true;
+    // phones: a mostly up-or-down swipe turns too; on a computer every drag is a sideways pull
+    if (mode === 'one' && Math.abs(dy) > Math.abs(dx) * 1.5) { drag.vertical = true; return; }
+    if (Math.abs(dx) < 4) { drag.decided = false; return; }
+    const spine = mode === 'two' ? innerWidth / 2 : 0;
+    const fwd = dx < 0 && (mode === 'one' || drag.x0 >= spine);
+    const bwd = dx > 0 && (mode === 'one' || drag.x0 < spine);
+    if (!fwd && !bwd) { drag = null; dragging = false; return; }
+    const c = begin(fwd ? cur + 1 : cur - 1, 'drag');
+    if (!c) { drag = null; dragging = false; return; }
+    drag.c = c;
+    const span = mode === 'two' ? Math.max(c.W * .9, 2 * Math.abs(drag.x0 - spine)) : (fwd ? Math.max(drag.x0, c.W * .55) : Math.max(c.W - drag.x0, c.W * .55));
+    drag.k = 2 * c.W / span;
+    // when the finger starts low on the page, it lifts the corner, like grabbing a real page
+    drag.y0 = drag.y0;
+  }
+  if (drag.vertical || !drag.c) return;
+  drag.hist.push([performance.now(), e.clientX]); if (drag.hist.length > 6) drag.hist.shift();
+  drag.c.goal = dragGoal(drag, e.clientX, e.clientY);
+});
+const endDrag = e => {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag; drag = null; dragging = false;
+  setTimeout(() => swallow = false, 0);
+  if (d.vertical && e) { const dy = e.clientY - d.y0; if (Math.abs(dy) > 50) (dy < 0 ? next : prev)(); return; }
+  if (!d.c) return;
+  const c = d.c; let v = 0;
+  if (d.hist.length > 1) { const a = d.hist[0], b = d.hist[d.hist.length - 1]; v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]); }
+  // like the app: it turns if the fling ends past where it started, in the turning direction
+  const endX = (e ? e.clientX : d.x0) + v * 180, moved = endX - d.x0;
+  const ok = e && e.type === 'pointerup' && (c.fwd ? moved < -20 : moved > 20);
+  const turnedEnd = c.oneBack ? c.flat : c.turned, startEnd = c.oneBack ? c.turned : c.flat;
+  c.goal = (ok ? turnedEnd : startEnd).slice(); c.done = ok; c.kind = 'spring';
+};
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+addEventListener('click', e => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
+book.addEventListener('dragstart', e => e.preventDefault());
+
+/* ---------- wheel, keys, corner, bookmarks, in-page links ---------- */
+let wheelSum = 0, wheelLock = 0;
+addEventListener('wheel', e => {
+  e.preventDefault();
+  const now = performance.now(); if ((C && C.kind !== 'peel') || now < wheelLock) return;
+  wheelSum += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if (Math.abs(wheelSum) > 40) { (wheelSum > 0 ? next : prev)(); wheelSum = 0; wheelLock = now + 900; }
+}, {passive: false});
+addEventListener('keydown', e => {
+  if (e.target.closest('button, a') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+});
+curlBtn.addEventListener('pointerenter', () => peel.hover = true);
+curlBtn.addEventListener('pointerleave', () => peel.hover = false);
+curlBtn.addEventListener('click', e => { e.stopPropagation(); peel.hover = false; next(); });
+ribbons.forEach(r => r.addEventListener('click', e => { e.preventDefault(); flyTo(posOfSpread(+r.dataset.spread)); }));
+book.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a) { e.preventDefault(); const s = ids.indexOf(a.getAttribute('href').slice(1)); if (s >= 0) flyTo(posOfSpread(s)); return; }
+  const pl = e.target.closest('.place');
+  if (pl) {
+    const v = pages[8].querySelector('video');
+    pl.parentElement.querySelectorAll('.place').forEach(b => b.setAttribute('aria-pressed', String(b === pl)));
+    // the place behind the phone and the Kinbits' outfits change with the clip
+    const pg = pl.closest('.page'), K = KB_PLACES[pl.dataset.clip], bg = pg.querySelector('.kb-bg');
+    if (bg && K) {
+      bg.classList.add('out');
+      setTimeout(() => { bg.classList.toggle('dusk', !!K.dusk); bg.onload = () => bg.classList.remove('out'); bg.src = `./kinbits/img/${K.bg}.webp`; if (bg.complete) bg.classList.remove('out'); }, 180);
+      pg.querySelectorAll('.kb-fg').forEach((im, n) => { im.src = `./kinbits/img/${K.fg[n]}.webp`; im.classList.toggle('flip', KB_FACES[K.fg[n]] === (n ? 'r' : 'l')); im.classList.remove('hop'); void im.offsetWidth; im.classList.add('hop'); });
+    }
+    v.poster = `./kinbits/img/clip-${pl.dataset.clip}.webp`; v.src = `./kinbits/img/clip-${pl.dataset.clip}.mp4`;
+    if (!v.dataset.paused) v.play().catch(() => {});
+    return;
+  }
+  const pet = e.target.closest('.pet, .oh-pet');
+  if (pet) { pet.classList.remove('hop'); void pet.offsetWidth; pet.classList.add('hop'); return; }
+  const vc = e.target.closest('.vctl');
+  if (vc) {
+    const v = vc.parentElement.querySelector('video');
+    if (v.dataset.paused) { delete v.dataset.paused; v.play().catch(() => {}); } else { v.dataset.paused = '1'; v.pause(); }
+    setVctl(vc, v);
+  }
+});
+// which way each Kinbit image looks: the left one must look right, the right one must look left
+const KB_FACES = {'hero-19-r': 'l', 'hero-12-l': 'r', 'wear-snorkel': 'r', 'wear-explorer': 'r', 'wear-mouseears': 'r', 'blessed-06': 'r', 'wear-tophat': 'r', 'blessed-02': 'r'};
+const KB_PLACES = {home: {bg: 'room-home', fg: ['hero-19-r', 'hero-12-l']}, beach: {bg: 'place-beach', fg: ['wear-snorkel', 'wear-explorer']},
+  funfair: {bg: 'place-funfair', fg: ['wear-mouseears', 'blessed-06']}, evening: {bg: 'room-home', dusk: true, fg: ['wear-tophat', 'blessed-02']}};
+const PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>';
+const PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z" fill="currentColor"/></svg>';
+function setVctl(btn, v) { const playing = !v.dataset.paused; btn.innerHTML = playing ? PAUSE : PLAY; btn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video'); }
+pages.forEach(p => p.querySelectorAll('.vctl').forEach(b => setVctl(b, b.parentElement.querySelector('video'))));
+
+/* ---------- the art spread: justified rows that fill the page ----------
+   Every piece keeps its own shape (nothing cropped) and is never drawn bigger than its real pixels.
+   We try many orders and row breaks, and keep the one that fills the page best with some rows bigger than others. */
+const ART_NEAR = [['furbys', 'repair'], ['ghost', 'dino'], ['pika', 'crochet'], ['pixel', 'crochet'], ['bmo', 'gengar']];
+// a row is either flat (every piece the same height) or a feature: one big piece beside two small ones stacked
+function rowGeom(it, rw, v, Wr, g) {
+  const out = [];
+  if (!v) {
+    const h = (Wr - g * (rw.length - 1)) / rw.reduce((a, i) => a + it[i].ar, 0); let x = 0;
+    rw.forEach((i, j) => { const w = j === rw.length - 1 ? Wr - x : h * it[i].ar; out.push([i, x, 0, w, h]); x += w + g; });
+    return {h, out};
+  }
+  const big = v === 1 ? rw[0] : rw[2], st = v === 1 ? [rw[1], rw[2]] : [rw[0], rw[1]];
+  const B = 1 / it[st[0]].ar + 1 / it[st[1]].ar, h = (Wr - g + g / B) / (it[big].ar + 1 / B), ws = Wr - g - h * it[big].ar;
+  const bx = v === 1 ? 0 : ws + g, sx = v === 1 ? h * it[big].ar + g : 0, h1 = ws / it[st[0]].ar;
+  out.push([big, bx, 0, h * it[big].ar, h], [st[0], sx, 0, ws, h1], [st[1], sx, h1 + g, ws, h - h1 - g]);
+  return {h, out};
+}
+// try many orders and row breaks; keep the one that trims least, never upscales, and has some pieces clearly bigger than others
+function searchArt(it, W, H, g, D) {
+  const n = it.length, near = (a, b) => ART_NEAR.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const orders = [it.map((_, i) => i)];
+  for (let k = 0; k < 360; k++) { const o = [...Array(n - 1).keys()]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } o.push(n - 1); orders.push(o); }
+  // row breaks that make 3 to 7 rows of at most 4 pieces
+  const splits = [];
+  for (let mask = 0; mask < 1 << (n - 1); mask++) {
+    const sz = []; let c = 1;
+    for (let i = 1; i < n; i++) { if (mask >> (i - 1) & 1) { sz.push(c); c = 0; } c++; }
+    sz.push(c);
+    if (sz.length >= 3 && sz.length <= 7 && sz.every(x => x <= 4)) splits.push(sz);
+  }
+  const cache = new Map();
+  const evalRow = (rw, v) => {
+    const key = rw.join(',') + '|' + v; let r = cache.get(key); if (r) return r;
+    const G = rowGeom(it, rw, v, W, g); let pen = 0, amin = Infinity, amax = 0; const sc = [];
+    for (const [i, , , w, h] of G.out) {
+      if (it[i].k === 'more' && (v || w < Math.max(.24 * W, 120))) pen += 3;
+      if (it[i].k === 'more' && w * h > .06 * W * H) pen += 4 + 60 * (w * h / (W * H) - .06);
+      if (it[i].cap && (w < 150 || h < 110)) pen += 2;
+      if (w < .15 * W) pen += 1;
+      if (it[i].k !== 'more') sc.push(w / it[i].w * D, h / it[i].h * D);
+      amin = Math.min(amin, w * h); amax = Math.max(amax, w * h);
+    }
+    if (!v && rw.length === 1 && it[rw[0]].ar < 1.4) pen += 2;
+    r = {h: G.h, pen, amin, amax, v, sc}; cache.set(key, r); return r;
+  };
+  let best = null, bestScore = Infinity;
+  const pick = [];
+  for (const o of orders) {
+    let adj = 0; for (let i = 1; i < n; i++) if (near(it[o[i - 1]].k, it[o[i]].k)) adj++;
+    if (adj) continue;
+    for (const sz of splits) {
+      const rows = []; let p = 0; for (const k of sz) { rows.push(o.slice(p, p + k)); p += k; }
+      const opts = rows.map(rw => rw.length === 3 ? [evalRow(rw, 0), evalRow(rw, 1), evalRow(rw, 2)] : [evalRow(rw, 0)]);
+      const R = rows.length;
+      const walk = (ri, sumH, pen, feats, amin, amax, prevV) => {
+        if (ri === R) {
+          // stretch the rows to the page height: that is how much each piece gets trimmed
+          const f = (H - g * (R - 1)) / sumH, crop = 1 - Math.min(f, 1 / f);
+          if (crop > .06) return;
+          let up = 0;
+          for (const x of pick) for (let j = 0; j < x.sc.length; j += 2) { const s = Math.max(x.sc[j], x.sc[j + 1] * f); if (s > 1.01) up += s - 1; }
+          let pn = pen + (!feats ? 1.5 : feats > 2 ? .5 : 0) + (amax / amin < 5 ? 1 : 0);
+          for (const x of pick) if (x.h * f < .15 * H) pn += 2;   // no thin strips of tiny pictures
+          const score = crop * 45 + up * 300 + pn;
+          if (score < bestScore) { bestScore = score; best = {rows: rows.map(r => r.slice()), vs: pick.map(x => x.v)}; }
+          return;
+        }
+        for (const x of opts[ri]) {
+          pick[ri] = x;
+          walk(ri + 1, sumH + x.h, pen + x.pen + (x.v && prevV ? .4 : 0), feats + (x.v ? 1 : 0), Math.min(amin, x.amin), Math.max(amax, x.amax), x.v);
+        }
+      };
+      pick.length = R;
+      walk(0, 0, 0, 0, Infinity, 0, 0);
+    }
+  }
+  return best && Object.assign(best, {score: bestScore});
+}
+/* The art page is a full-bleed photo spread: the pieces tile the whole page edge to edge.
+   Rows are chosen so every piece keeps its own shape (at most a sliver trimmed off its edges)
+   and is never shown with more screen pixels than the picture has. */
+function layoutArt() {
+  const pg = pages.find(p => p.classList.contains('art-b')); if (!pg) return;
+  const tiles = [...pg.querySelectorAll('.mosaic .tile')];
+  const W = mode === 'two' ? innerWidth / 2 : innerWidth, H = innerHeight, g = mode === 'two' ? 6 : 4;
+  const D = Math.min(2, Math.max(1, devicePixelRatio || 1));
+  const it = tiles.map(el => ({el, k: el.dataset.k, w: +el.dataset.w, h: +el.dataset.h, ar: el.dataset.k === 'more' ? 1 : +el.dataset.w / +el.dataset.h, cap: !!el.querySelector('.cap')}));
+  const n = it.length;
+  // the search runs once per screen size; the answer is remembered so the next visit lays out at once
+  const key = `bk-art-v4:${mode}:${Math.round(W)}x${H}x${D}:${it.map(x => x.k).join(',')}`;
+  let best = null;
+  try { const c = JSON.parse(localStorage.getItem(key)); if (c) best = c; } catch (e) {}
+  if (!best) {
+    // the Instagram tile has no picture, so it can take whatever shape lets the art fill the page best
+    const mi = it.findIndex(x => x.k === 'more');
+    for (const ar of [.7, 1, 1.5]) {
+      if (mi >= 0) it[mi].ar = ar;
+      const b = searchArt(it, W, H, g, D);
+      if (b && (!best || b.score < best.score)) best = Object.assign(b, {mar: ar});
+    }
+  }
+  { const mi = it.findIndex(x => x.k === 'more'); if (mi >= 0 && best && best.mar) it[mi].ar = best.mar; }
+  if (!best) return;
+  try { localStorage.setItem(key, JSON.stringify(best)); } catch (e) {}
+  const R = best.rows.map((rw, ri) => rowGeom(it, rw, best.vs[ri], W, g));
+  const f = (H - g * (R.length - 1)) / R.reduce((a, x) => a + x.h, 0); let y = 0;
+  R.forEach((x, ri) => {
+    const rh = ri === R.length - 1 ? H - y : x.h * f;
+    for (const [i, xx, yy, w, h] of x.out) {
+      const el = it[i].el, top = y + yy * f, hh = yy + h >= x.h - .5 ? rh - yy * f : h * f;
+      Object.assign(el.style, {left: xx.toFixed(1) + 'px', top: top.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: hh.toFixed(1) + 'px'});
+      if (it[i].k === 'more') { el.style.fontSize = Math.max(15, Math.min(30, (w - 36) / 6)).toFixed(1) + 'px'; el.querySelector('span').style.fontSize = Math.max(12, Math.min(15, (w - 36) / 6.2)).toFixed(1) + 'px'; }
+    }
+    y += rh + g;
+  });
+}
+// lay the art page out only when it is about to be seen (near the open page, or on a turning page)
+let artKey = '', artTimer = 0;
+function ensureArt(page) {
+  if (!page || !page.classList.contains('art-b')) return;
+  const k = `${mode}:${innerWidth}x${innerHeight}`;
+  if (k !== artKey) { artKey = k; layoutArt(); }
+}
+addEventListener('resize', () => { clearTimeout(artTimer); artTimer = setTimeout(() => pages.forEach(p => { if (p.isConnected) ensureArt(p); }), 120); });
+
+/* ---------- start, and switch between one and two pages ---------- */
+function startAt(spread) {
+  flight = null;
+  if (C) { const old = C; C = null; finish(old, false); }
+  mode = single.matches ? 'one' : 'two';
+  mountScene();
+  cur = posOfSpread(Math.max(0, spread)); settle();
+}
+single.addEventListener('change', () => startAt(spreadOf(cur)));
+addEventListener('resize', () => { if (C && C.kind === 'peel') { const old = C; C = null; finish(old, false); } });
+startAt(ids.indexOf(location.hash.slice(1)));
+
+import('./art/hero3d/hero3d.js?v=32').then(({startHero}) => startHero(sceneBox, {raise: () => 0})).catch(() => {});
 </script>
 </body>
 </html>
