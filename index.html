@@ -127,7 +127,7 @@
 
   /* ================= 01 WHO I AM ================= */
   .scene { position: absolute; inset: 0; background: #BFE3F2; }
-  .scene canvas { display: block; }
+  .scene canvas { display: block; filter: brightness(.9) contrast(1.17) saturate(.88); }   /* graded: deeper, more contrast, a little less saturated */
   .letter .pad { justify-content: center; }
   .scene-top { display: none; }
   .letter .hi { font: 400 clamp(24px, 4.6cqw, 40px)/1 "Gochi Hand", cursive; color: var(--green); }
@@ -151,16 +151,17 @@
   .pg { font: 700 12px/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
   .contents-b .pad { justify-content: center; }
   .toc { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
-  .toc a { display: grid; grid-template-columns: 9cqw 1fr 7.4cqh; gap: 0 3cqw; align-items: center; padding: 1.15cqh 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background .2s; }
+  /* every row leads with its picture; the number sits on the picture's corner like the lead story's */
+  .toc a { display: grid; grid-template-columns: clamp(46px, 7.4cqh, 92px) 1fr; gap: 0 3.6cqw; align-items: center; padding: .8cqh 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background .2s; }
   .toc a:hover { background: linear-gradient(90deg, var(--mist), transparent); }
-  .toc .n { font: 800 clamp(20px, 3.8cqw, 32px)/1 var(--display); letter-spacing: -.03em; color: var(--cobalt); align-self: start; padding-top: .1em; }
+  .toc .t { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--mist); border-radius: 6px; }
+  .toc .t img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
+  .toc a:hover .t img { transform: scale(1.04); }
+  .toc .n { position: absolute; left: 0; bottom: 0; z-index: 1; background: #fff; padding: 4px 6px 0 0; border-top-right-radius: 6px; font: 800 clamp(13px, 2.1cqh, 19px)/1 var(--display); letter-spacing: -.02em; color: var(--cobalt); }
   .toc h3 { font-size: clamp(17px, min(3.1cqw, 2.9cqh), 24px); letter-spacing: -.01em; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
   .toc .pg { font-size: 11px; }
   .toc p { font: 400 clamp(13px, min(1.95cqw, 1.9cqh), 15.5px)/1.35 var(--serif); color: var(--muted); margin-top: .3cqh; }
-  .toc .t { width: 7.4cqh; height: 7.4cqh; overflow: hidden; background: var(--mist); }
-  .toc .t img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
-  .toc a:hover .t img { transform: scale(1.03); }
-  .toc .secret-t { display: grid; place-items: center; font: 800 10px/1.1 var(--ui); letter-spacing: .1em; color: #B8322E; border: 1.5px dashed #E3A8A6; background: #fff; text-align: center; }
+  .toc .secret-t { display: grid; place-items: center; padding-bottom: 22%; font: 800 clamp(9px, 1.4cqh, 12px)/1.1 var(--ui); letter-spacing: .1em; color: #B8322E; border: 1.5px dashed #E3A8A6; background: #fff; text-align: center; }
   .redact { background: var(--ink); color: transparent; padding: 0 2px; user-select: none; }
 
   /* ================= 03 PERFORMATIVELY ================= */
@@ -173,6 +174,7 @@
   .feature .pad { justify-content: flex-start; padding-top: 11cqh; }
   .feature h2 { margin: 0 0 3cqh; }
   .feature .dek { margin-bottom: 3.4cqh; max-width: 28ch; }
+  .feature .body.proj { max-width: 40ch; }
   .pull { margin: 3cqh 0; padding: 2cqh 0; border-top: 2px solid var(--ink); font: 700 clamp(21px, min(4.6cqw, 4.6cqh), 40px)/1.12 var(--display); letter-spacing: -.02em; color: var(--cobalt); }
   .feature .badges { margin-top: auto; }
   .folio-note { display: flex; align-items: center; gap: 14px; margin-top: 2.6cqh; padding-top: 2cqh; border-top: 1px solid var(--rule); text-decoration: none; font: 600 clamp(13px, 1.9cqw, 15px)/1.35 var(--ui); color: var(--muted); }
@@ -303,11 +305,61 @@
   .backcover img { width: 46cqw; max-width: 360px; height: auto; }
   .backcover p { font: 400 clamp(28px, 6cqw, 48px)/1 "Gochi Hand", cursive; }
 
+
+  /* ================= MAGAZINE SPREADS: Weddingotchi, FurBLE Plus, faceplates, RoundedRaff, Secret ================= */
+  .mag .m-pad { position: absolute; inset: 0; padding: 9cqh 8.5cqw 10.5cqh; display: flex; flex-direction: column; }
+  .mag .m-h { font: 800 clamp(30px, min(8.4cqw, 6.6cqh), 84px)/1.1 var(--display); letter-spacing: -.035em; margin: 0 0 2.6cqh; text-wrap: balance; }
+  .mag .m-dek { margin: 0 0 2.4cqh; padding-top: 2cqh; border-top: 2px solid currentColor; max-width: none; font: 400 clamp(16px, min(2.9cqw, 2.4cqh), 22px)/1.35 var(--serif); }
+  .mag .m-body { columns: 2; column-gap: 5cqw; font: 400 clamp(13.5px, min(2.15cqw, 1.85cqh), 16.5px)/1.55 var(--serif); color: #3D4257; }
+  .mag .m-body p { margin: 0 0 .8em; orphans: 3; widows: 3; }
+  .mag .m-body p:last-child { margin-bottom: 0; }
+  .mag .cta { align-self: flex-start; margin-top: 2.4cqh; }
+  .mag .m-fig { flex: 1 1 0; min-height: 0; margin: 3.4cqh 0 0; display: flex; flex-direction: column; }
+  .mag .m-fig .ph { flex: 1 1 0; min-height: 15cqh; border-radius: 4px; overflow: hidden; background: #0B0C14; }
+  .mag .m-fig .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mag .m-fig.strip { flex: none; margin-top: auto; }
+  .mag .m-fig.strip .ph { flex: none; min-height: 0; display: grid; place-items: center; padding: 2.2cqh 4%; }
+  .mag .m-fig.strip .ph img { height: auto; object-fit: contain; image-rendering: pixelated; }
+  .mag-rr .m-fig .ph img { object-position: 0 18%; }
+  .mag .cap { margin: 1.3cqh 0 0; font: 500 clamp(11px, 1.5cqh, 13px)/1.4 var(--ui); color: var(--muted); }
+  .mag .m-pull { margin: auto 0 0; padding: 2.4cqh 0 0; border-top: 2px solid var(--ink); font: 800 clamp(30px, min(9cqw, 8cqh), 84px)/1.1 var(--display); letter-spacing: -.03em; color: var(--cobalt); text-wrap: balance; }
+  .mag .foot { left: 8.5cqw; right: 8.5cqw; }
+  .mag.dark { background: #0B0B0C; color: #F4F5F8; }
+  .mag.dark .m-dek, .mag.dark .cta { color: #F4F5F8; }
+  .mag.dark .m-body, .mag.dark .cap { color: #A9ADBB; }
+  .mag.dark .foot { color: rgba(255,255,255,.7); }
+  .m-photo .ph-cap { position: absolute; left: 6cqw; bottom: 4.4cqh; margin: 0; z-index: 2; max-width: 70%; font: 600 clamp(11px, 1.6cqh, 13.5px)/1.4 var(--ui); color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  .m-photo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22cqh; background: linear-gradient(transparent, rgba(8,9,16,.55)); pointer-events: none; }
+  .wd-art .bleed > img { object-position: 50% 55%; }
+  .fb-art .bleed > img { object-position: 50% 50%; }
+  .fp-art { background: var(--mist); }
+  .fp-art .fp-in { position: absolute; inset: 0; padding: 9cqh 8cqw 7cqh; display: flex; flex-direction: column; gap: 3.4cqh; }
+  .fp-art .fp-grid { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2.6cqh 4cqw; }
+  .fp-art .fp-grid li { position: relative; display: grid; place-items: center; min-height: 0; }
+  .fp-art .fp-grid img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(21,23,42,.16)); }
+  .fp-art .no { position: absolute; left: 0; top: 0; font: 800 clamp(11px, 1.6cqh, 14px)/1 var(--display); color: var(--ink); }
+  .fp-art .fp-key { list-style: none; margin: 0; padding: 2cqh 0 0; border-top: 2px solid var(--ink); columns: 3; column-gap: 4cqw; font: 500 clamp(11px, 1.5cqh, 13px)/1.7 var(--ui); color: var(--muted); }
+  .fp-art .fp-key b { color: var(--ink); font-weight: 800; margin-right: .35em; }
+  .rr-art { background: #0B0B0C; }
+  .sc-art { background: var(--mist); display: grid; place-items: center; }
+  .sc-art .file { position: relative; width: min(76cqw, 64cqh); aspect-ratio: 8.5 / 11; background: #fff; transform: rotate(1.5deg); padding: 9cqh 8% 6cqh; border-radius: 3px; display: flex; flex-direction: column;
+    box-shadow: 0 24px 48px -20px rgba(21,23,42,.35), 0 2px 6px rgba(21,23,42,.08); }
+  .sc-art .stamp { position: absolute; right: 7%; top: 5%; transform: rotate(-9deg); padding: 6px 14px; border: 3px solid #B8322E; border-radius: 6px; color: #B8322E;
+    font: 800 clamp(15px, 2.8cqh, 24px)/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; }
+  .sc-art .f-no { margin: 2cqh 0 3cqh; font: 800 clamp(18px, 3.4cqh, 30px)/1.15 var(--display); letter-spacing: -.02em; color: var(--ink); }
+  .sc-art .f-dl { margin: 0; display: grid; grid-template-columns: auto 1fr; border-top: 2px solid var(--ink); }
+  .sc-art .f-dl dt, .sc-art .f-dl dd { margin: 0; padding: 1.25cqh 0; border-bottom: 1px solid var(--rule); font-size: clamp(12px, 1.9cqh, 16px); line-height: 1.3; }
+  .sc-art .f-dl dt { font: 700 clamp(10px, 1.45cqh, 12px)/1.6 var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-right: 6cqw; }
+  .sc-art .f-dl dd { font-family: var(--serif); color: var(--ink); }
+  .sc-art .f-bars { margin-top: 3cqh; display: grid; gap: 1.3cqh; }
+  .sc-art .f-bars i { display: block; height: clamp(9px, 1.6cqh, 14px); background: var(--ink); border-radius: 2px; }
+  .sc-art .f-sign { margin: auto 0 0; align-self: flex-end; font: 700 clamp(10px, 1.45cqh, 12px)/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #B8322E; }
+
   /* short pages (small laptops) */
-  @container (max-height: 780px) { .toc .t { display: none; } .toc a { grid-template-columns: 9cqw 1fr; } }
   @container (max-height: 780px) { .feature .pad { padding-top: 9cqh; } .pull { margin: 2cqh 0; padding: 1.4cqh 0; } .folio-note { margin-top: 1.6cqh; padding-top: 1.4cqh; } }
 
   /* ================= PHONES: one page at a time ================= */
+  .ph-intro { display: none; }
   @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     .slot { width: 100%; } .slot-l { display: none; } .slot-r { left: 0; }
     .gutter { left: 0; width: 7vw; transform: none; background: linear-gradient(90deg, rgba(21,23,42,.12), rgba(21,23,42,.03) 40%, transparent); }
@@ -329,22 +381,60 @@
     .letter .rule { margin: 2.2cqh 0; }
     .letter .body { font-size: 15px; }
     .letter .cta { margin-top: 2cqh; padding: 12px 0; }
-    .toc a { grid-template-columns: 10cqw 1fr; padding: 1.3cqh 0; }
-    .toc .t { display: none; }
+    .toc a { grid-template-columns: 60px 1fr; gap: 0 14px; padding: 1cqh 0; }
     .toc p { font-size: 13.5px; }
     .feature .pad { padding-top: 12cqh; }
+    .mag .m-pad { padding: 11cqh 8cqw 9.5cqh 10cqw; }
+    .mag .m-h { font-size: clamp(26px, min(8.6cqw, 5.2cqh), 44px); margin-bottom: 1.6cqh; }
+    .mag .m-dek { font-size: 16px; padding-top: 1.6cqh; margin-bottom: 1.6cqh; }
+    .mag .m-body { columns: 1; font-size: 13.5px; line-height: 1.48; }
+    .mag .cta { margin-top: 1.8cqh; }
+    .mag .m-fig { margin-top: 2.2cqh; }
+    .mag .m-fig .ph { min-height: 16cqh; }
+    .mag .m-fig.strip .ph { padding: 1.4cqh 4%; }
+    .mag .foot { left: 10cqw; right: 8cqw; }
+    .fp-art .fp-key { columns: 2; }
     .pull { margin: 3cqh 0; }
     .colophon a { grid-template-columns: 1fr auto; }
     .colophon .label { grid-column: 1 / -1; }
     .vctl, .side-l .vctl { left: auto; right: 4cqw; top: 11cqh; }
     .kb-video .vctl { top: 0; right: auto; left: calc(100% + 10px); }
-    .kb-stage { gap: 4cqh; padding: 13cqh 5cqw 7cqh; }
-    .kb-phone { height: min(52cqh, 110cqw); }
+    /* phone: each opening visual names its project in one line of context, placed where that picture has room */
+    .ph-intro { display: block; position: absolute; z-index: 3; left: 10cqw; right: 8cqw; color: var(--ink); }
+    .ph-intro .pi-n { margin: 0; font: 800 clamp(26px, 8cqw, 36px)/1.1 var(--display); letter-spacing: -.03em; }
+    .ph-intro .pi-d { margin: .9cqh 0 0; max-width: 34ch; font: 400 15px/1.4 var(--serif); color: var(--muted); }
+    /* photographs: the name sits low on the dark end of the picture, like a cover line */
+    .m-photo .ph-intro { bottom: 6cqh; color: #fff; }
+    .m-photo .ph-intro .pi-d { color: rgba(255,255,255,.84); }
+    .m-photo::after { height: 42cqh; background: linear-gradient(transparent, rgba(8,9,16,.78)); }
+    .m-photo .ph-cap { display: none; }
+    /* the Fold renders: a headline above the two screens */
+    .perf-art .ph-intro { top: 12cqh; }
+    .perf-art .bleed { top: 22cqh; width: min(78cqw, 44cqh); }
+    /* the journal page: the words written under the taped-in phone */
+    .oh-video .ph-intro { bottom: 6cqh; }
+    .oh-video .ph-intro .pi-n { color: #2F4A45; }
+    /* the Kinbits room: a paper tag stuck on the scene */
+    .kb-video .ph-intro { top: 11cqh; right: auto; max-width: 72cqw; padding: 14px 18px 16px; background: #fff; border-radius: 14px; rotate: -2deg; box-shadow: 0 6px 18px rgba(21,23,42,.14); }
+    /* the faceplate catalogue: a catalogue title over the grid */
+    .fp-art .ph-intro { top: 11cqh; }
+    .fp-art .fp-in { padding-top: calc(13cqh + 96px); }
+    /* the case file: a label-maker strip stuck under the file */
+    .sc-art { padding-bottom: 20cqh; }
+    .sc-art .file { width: min(70cqw, 54cqh); }
+    .sc-art .ph-intro { bottom: 7cqh; right: auto; max-width: 76cqw; padding: 12px 16px 14px; background: var(--ink); color: #fff; border-radius: 3px; rotate: -2.5deg; }
+    .sc-art .ph-intro .pi-d { color: #C9CEE0; }
+    .ph-intro .pi-d .redact { background: #C9CEE0 !important; color: transparent; border-radius: 2px; }
+    /* the art wall: a gallery label under the pieces */
+    .art-b .mosaic { bottom: 20cqh; }
+    .art-b .ph-intro { bottom: 5cqh; }
+    .kb-stage { gap: 4cqh; padding: 24cqh 5cqw 7cqh; }
+    .kb-phone { height: min(44cqh, 100cqw); }
     .kb-fg.l { height: 39%; right: 80%; } .kb-fg.r { height: 37%; left: 80%; } .kb-peek { height: 20%; }
     .kb-phone .screen { border-radius: 26px; padding: 5px; } .kb-phone video { border-radius: 21px; }
     .oh-video .vctl { top: 32%; right: auto; left: calc(100% + 12px); }
-    .oh-stage { padding: 13cqh 6cqw 8cqh; }
-    .oh-phone { height: min(54cqh, 112cqw); }
+    .oh-stage { padding: 12cqh 6cqw 24cqh; }
+    .oh-phone { height: min(46cqh, 100cqw); }
     .oh-phone .screen { border-radius: 24px; padding: 6px; } .oh-phone video { border-radius: 19px; }
     .oh-chip { font-size: 12.5px; padding: 5px 10px 5px 8px; }
     .oh-chip.happy { left: -38%; } .oh-chip.calm { right: -36%; } .oh-chip.excited { left: -34%; }
@@ -352,7 +442,7 @@
     .oh-journal { left: -36%; } .oh-spark { right: -24%; } .oh-peek { right: -26%; }
   }
   @media (max-width: 760px) and (max-height: 720px), (max-aspect-ratio: 4/5) and (max-height: 720px) {
-    .toc a { padding: .7cqh 0; }
+    .toc a { grid-template-columns: 50px 1fr; padding: .7cqh 0; }
     .toc h3 { font-size: 16.5px; }
     .toc p { font-size: 12.5px; line-height: 1.3; margin-top: 2px; }
   }
@@ -362,9 +452,9 @@
 <a class="skip" href="#book">Skip to the magazine</a>
 
 <nav class="ribbons" aria-label="Bookmarks">
-  <a class="ribbon" href="#who" data-spread="0"><span>Who I am</span></a>
-  <a class="ribbon" href="#made" data-spread="1"><span>What I made</span></a>
-  <a class="ribbon" href="#contact" data-spread="6"><span>Contact me</span></a>
+  <a class="ribbon" href="#who" data-spread="0"><span>Intro</span></a>
+  <a class="ribbon" href="#made" data-spread="1"><span>Projects</span></a>
+  <a class="ribbon" href="#contact" data-spread="11"><span>Contact</span></a>
 </nav>
 
 <main class="book" id="book">
@@ -398,11 +488,11 @@
   <section class="page contents-a" aria-label="What I made">
     <div class="pad">
       <h2 class="h-xl">What I&nbsp;made</h2>
-      <p class="dek">Here's everything I've made so far: apps, games, digital goodies, and themes.</p>
+      <p class="dek">Everything bunsoootchi has made so far: apps, games, digital goodies, and themes.</p>
       <a class="lead" href="#performatively">
         <div class="img"><img src="./art/cards/performatively.webp" alt="" loading="lazy"><span class="num">01</span></div>
         <div class="meta"><h3>Performatively</h3><span class="pg">p. 05</span>
-          <p class="body">My e-reader for the Galaxy Z Fold 8. You read on the big screen inside while your book's cover shows off on the outside.</p></div>
+          <p class="body">An e-reader for the Galaxy Z Fold 8 that keeps the book on the big inner screen and shows its cover off on the outside.</p></div>
       </a>
     </div>
     <div class="foot"><span>03</span><span>What I made</span></div>
@@ -411,14 +501,14 @@
   <section class="page contents-b" aria-label="More things I made">
     <div class="pad">
       <ol class="toc">
-        <li><a href="#ohaiyou"><span class="n">02</span><div><h3>Ohaiyou <span class="pg">p. 07</span></h3><p>A cozy journal with a little pet who listens. You tell it about your day, and it writes your diary for you.</p></div><span class="t"><img src="./art/cards/ohaiyou.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="#kinbits"><span class="n">03</span><div><h3>Kinbits <span class="pg">p. 09</span></h3><p>My tiny pet game, where you hatch a Kinbit, dress it up, and take it on day trips until it starts a family of its own.</p></div><span class="t"><img src="./art/cards/kinbits.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="#art"><span class="n">04</span><div><h3>Making art <span class="pg">p. 11</span></h3><p>Paintings, needle felting, 3D prints, and the odd Furby repair.</p></div><span class="t"><img src="./art/kyutichi.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="https://ko-fi.com/s/abc64b288d" target="_blank" rel="noopener"><span class="n">05</span><div><h3>Weddingotchi</h3><p>Marry your Tamagotchi Meets or On to a character you made yourself.</p></div><span class="t"><img src="./art/cards/weddingotchi.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="https://bunsoootchi.github.io/furble/" target="_blank" rel="noopener"><span class="n">06</span><div><h3>FurBLE Plus</h3><p>Control your Furby Connect over Bluetooth, straight from Chrome.</p></div><span class="t"><img src="./art/cards/furble.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="https://ko-fi.com/s/458d6fbcbe" target="_blank" rel="noopener"><span class="n">07</span><div><h3>Paradise faceplates</h3><p>Custom faceplates for Tamagotchi Paradise that you can print at home.</p></div><span class="t"><img src="./art/cards/faceplates.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="https://ko-fi.com/s/4d63b4fb76" target="_blank" rel="noopener"><span class="n">08</span><div><h3>RoundedRaff</h3><p>My theme for CrossPoint on the Xteink X4 e-reader.</p></div><span class="t"><img src="./art/cards/roundedraff.webp" alt="" loading="lazy"></span></a></li>
-        <li><a href="./secret/"><span class="n">09</span><div><h3>Secret project</h3><p>I can't say much yet, but it's a <span class="redact">nice try</span> for <span class="redact">not telling</span>, and it <span class="redact">stop peeking</span>.</p></div><span class="t secret-t">TOP<br>SECRET</span></a></li>
+        <li><a href="#ohaiyou"><span class="t"><img src="./art/cards/ohaiyou.webp" alt="" loading="lazy"><span class="n">02</span></span><div><h3>Ohaiyou <span class="pg">p. 07</span></h3><p>A cozy journal where a little pet listens to your day, then Ohaiyou writes the diary entry.</p></div></a></li>
+        <li><a href="#kinbits"><span class="t"><img src="./art/cards/kinbits.webp" alt="" loading="lazy"><span class="n">03</span></span><div><h3>Kinbits <span class="pg">p. 09</span></h3><p>A tiny pet game: hatch a Kinbit, dress it up, and take it on day trips until your Kinbit starts a family of its own.</p></div></a></li>
+        <li><a href="#weddingotchi"><span class="t"><img src="./art/cards/weddingotchi.webp" alt="" loading="lazy"><span class="n">04</span></span><div><h3>Weddingotchi <span class="pg">p. 11</span></h3><p>Weddingotchi marries a Tamagotchi Meets or On to a character the owner drew.</p></div></a></li>
+        <li><a href="#furble"><span class="t"><img src="./art/cards/furble.webp" alt="" loading="lazy"><span class="n">05</span></span><div><h3>FurBLE Plus <span class="pg">p. 13</span></h3><p>FurBLE Plus controls a Furby Connect over Bluetooth, straight from Chrome.</p></div></a></li>
+        <li><a href="#faceplates"><span class="t"><img src="./art/cards/faceplates.webp" alt="" loading="lazy"><span class="n">06</span></span><div><h3>Paradise faceplates <span class="pg">p. 15</span></h3><p>Custom faceplates for the Tamagotchi Paradise, printed at home.</p></div></a></li>
+        <li><a href="#roundedraff"><span class="t"><img src="./art/cards/roundedraff.webp" alt="" loading="lazy"><span class="n">07</span></span><div><h3>RoundedRaff <span class="pg">p. 17</span></h3><p>A rounded theme for CrossPoint on the Xteink X4 e-reader, now part of CrossPoint.</p></div></a></li>
+        <li><a href="#secret"><span class="t secret-t"><span class="n">08</span>TOP<br>SECRET</span><div><h3>Secret project <span class="pg">p. 19</span></h3><p>Details are scarce, but the project is a <span class="redact">nice try</span> for <span class="redact">not telling</span>, and it <span class="redact">stop peeking</span>.</p></div></a></li>
+        <li><a href="#art"><span class="t"><img src="./art/kyutichi.webp" alt="" loading="lazy"><span class="n">09</span></span><div><h3>Making art <span class="pg">p. 21</span></h3><p>Paintings, needle felting, 3D prints, and the odd Furby repair.</p></div></a></li>
       </ol>
     </div>
     <div class="foot"><span>04</span><span>What I made</span></div>
@@ -426,6 +516,7 @@
 
   <!-- 5: Performatively, full-bleed cover -->
   <section class="page perf-art" aria-label="Performatively on the outer screen">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Performatively</p><p class="pi-d">An e-reader for the Galaxy Z Fold 8 that keeps the book on the big inner screen and shows its cover off on the outside.</p></div>
     <div class="bleed">
       <img src="book/img/fold-front.webp" width="928" height="738" alt="Pride and Prejudice's cover on the Fold's front screen" loading="lazy">
       <img src="book/img/fold-inner.webp" width="1048" height="817" alt="The book open on the Fold's inner screen" loading="lazy">
@@ -435,13 +526,13 @@
   <section class="page feature" aria-label="Performatively">
     <div class="pad">
       <h2 class="h-l">Let the world know what you're reading.</h2>
-      <p class="dek">I made Performatively for the Galaxy Z Fold 8, so you can read on the big screen while your book's cover sits on the outside for the whole train to see.</p>
+      <p class="dek">Bunsoootchi’s Performatively is an e-reader for the Galaxy Z Fold 8: the book stays on the big inner screen while its cover sits on the outside for the whole train to see.</p>
       <p class="pull">Reading was always cool. Now it's visible.</p>
       <div class="badges">
         <a class="badge gp" href="https://play.google.com/store/apps/details?id=com.bunsoootchi.performatively" target="_blank" rel="noopener"><img src="./performatively/img/google-play-badge.png" alt="Get it on Google Play"></a>
         <a class="cta" href="./performatively/">Visit the Performatively page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       </div>
-      <a class="folio-note" href="https://foliolauncher.com" target="_blank" rel="noopener"><img src="./performatively/img/folio-icon.png" alt="">It's also featured in the Folio Launcher Market</a>
+      <a class="folio-note" href="https://foliolauncher.com" target="_blank" rel="noopener"><img src="./performatively/img/folio-icon.png" alt="">Performatively is also featured in the Folio Launcher Market</a>
     </div>
     <div class="foot"><span>06</span><span>Performatively</span></div>
   </section>
@@ -450,7 +541,7 @@
   <section class="page feature ohaiyou-text" aria-label="Ohaiyou">
     <div class="pad">
       <h2 class="h-l">A cozy journal with a pet who listens.</h2>
-      <p class="dek">Tell your pet about your day, and Ohaiyou turns your chat into a diary entry for you.</p>
+      <p class="dek">In Ohaiyou, a little pet listens to the story of your day, and Ohaiyou turns that chat into a diary entry.</p>
       <div class="pets">
         <button class="pet" aria-label="Say hi to Milo"><img src="./ohaiyou/img/pet-milo.webp" alt=""></button>
         <button class="pet" aria-label="Say hi to the dino"><img src="./ohaiyou/img/pet-dino.webp" alt=""></button>
@@ -469,6 +560,7 @@
   </section>
   <!-- 8: Ohaiyou: the clip on a phone taped into a journal, with the app's pets and mood tags stuck around it like stickers -->
   <section class="page oh-video" aria-label="Ohaiyou pet">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Ohaiyou</p><p class="pi-d">A cozy journal where a little pet listens to your day, then Ohaiyou writes the diary entry.</p></div>
     <div class="oh-stage">
       <div class="oh-phone">
         <img class="oh-st oh-journal" src="./ohaiyou/img/icon-journal.png" alt="">
@@ -488,6 +580,7 @@
 
   <!-- 9: Kinbits, full-page video -->
   <section class="page kb-video" aria-label="Kinbits in motion">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Kinbits</p><p class="pi-d">A tiny pet game: hatch a Kinbit, dress it up, and take it on day trips until your Kinbit starts a family of its own.</p></div>
     <img class="kb-bg" src="./kinbits/img/room-home.webp" alt="">
     <div class="kb-stage">
       <div class="kb-phone">
@@ -510,7 +603,7 @@
   <section class="page feature kb-text" aria-label="Kinbits">
     <div class="pad">
       <h2 class="h-l">Raise a tiny Kinbit family.</h2>
-      <p class="dek">Hatch a Kinbit, dress it up, take it on day trips, and watch it start a family of its own.</p>
+      <p class="dek">In Kinbits, players hatch a Kinbit, dress the little pet up, and take it on day trips until the Kinbit starts a family of its own.</p>
       <p class="body">Kinbits is coming soon to iOS and Android.</p>
       <div class="badges" style="margin-top:5cqh">
         <a class="cta solid" href="./kinbits/#waitlist">Join the waitlist</a>
@@ -526,17 +619,131 @@
     <div class="foot"><span>10</span><span>Kinbits</span></div>
   </section>
 
-  <!-- 11: art opener -->
+  <!-- 11: Weddingotchi, story -->
+  <section class="page mag mag-wd" aria-label="Weddingotchi">
+    <div class="m-pad">
+      <h2 class="m-h">Marry your Tamagotchi to a character you drew.</h2>
+      <p class="m-dek">Bunsoootchi’s Weddingotchi lets Tamagotchi Meets and On owners marry their Tama to a character they drew themselves, over Bluetooth, from a Chrome tab.</p>
+      <div class="m-body"><p>Getting a custom character onto a Tamagotchi Meets or On usually takes a Windows PC or a phone app. Weddingotchi needs neither. Artists draw their character onto a pose template in any art app, upload the drawing, and check a preview before anything reaches the toy.</p><p>From there, an adult Tama heads out on a Visit and comes home married. Marry Character mixes the drawing’s genes into the family, while Get Character lets a baby grow up into the drawing itself. Fixed Color keeps the artist’s palette after the wedding, and accessories can sit in front of the character or behind.</p><p>Weddingotchi is free and runs in Chrome or Edge on Mac, Windows, and Android, with an export for MyMeets on Windows. Bunsoootchi thanks MyMeets, the Hexmate team, and MixingMeets in the credits.</p></div>
+      <a class="cta" href="https://ko-fi.com/s/abc64b288d" target="_blank" rel="noopener">Visit the Weddingotchi page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      
+    </div>
+    <div class="foot"><span>11</span><span>Weddingotchi</span></div>
+  </section>
+  <!-- 12: Weddingotchi, the photo -->
+  <section class="page m-photo wd-art" aria-label="A custom character on a Tamagotchi">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Weddingotchi</p><p class="pi-d">Weddingotchi marries a Tamagotchi Meets or On to a character the owner drew.</p></div>
+    <div class="bleed"><img src="book/img/wd-photo.webp" width="1766" height="2800" alt="A hand holding a Tamagotchi with a custom character on the screen" loading="lazy"></div>
+    <p class="ph-cap">A custom character on a real Tamagotchi.</p>
+  </section>
+
+  <!-- 13: FurBLE Plus, the photo -->
+  <section class="page m-photo fb-art" aria-label="FurBLE Plus">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">FurBLE Plus</p><p class="pi-d">FurBLE Plus controls a Furby Connect over Bluetooth, straight from Chrome.</p></div>
+    <div class="bleed"><img src="book/img/furble-furbys.webp" width="1800" height="1012" alt="Three Furby Connects with their eyes lit up" loading="lazy"></div>
+    <p class="ph-cap">Bunsoootchi’s Furby gang.</p>
+  </section>
+  <!-- 14: FurBLE Plus, story -->
+  <section class="page mag mag-fb" aria-label="FurBLE Plus story">
+    <div class="m-pad">
+      <h2 class="m-h">Control your Furby Connect from Chrome.</h2>
+      <p class="m-dek">FurBLE Plus, a web app by bunsoootchi, puts a Furby Connect under the control of a Chrome tab, no official app required.</p>
+      <div class="m-body"><p>The headline feature is music. FurBLE Plus comes with song packs that get a Furby Connect singing pop hits, from Call Me Maybe and Party Rock to Gangnam Style. Beyond the songs sit buttons for voices, dancing, a birthday song, Pirate and Ninja dreams, and do-re-mi notes for anyone who wants to compose.</p><p>For tinkerers, FurBLE Plus changes the antenna color, runs eye and sensor tests, and uploads DLC packs such as Orks, Science, and Daleks. The one house rule: reset the Furby before every upload by turning the toy upside down and holding its tongue and tail for ten seconds.</p><p>FurBLE Plus works in Chrome on Android and on computers. iPhone isn’t supported.</p></div>
+      <a class="cta" href="https://bunsoootchi.github.io/furble/" target="_blank" rel="noopener">Visit the FurBLE Plus page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      <blockquote class="m-pull">“The headline feature is music.”</blockquote>
+      
+    </div>
+    <div class="foot"><span>14</span><span>FurBLE Plus</span></div>
+  </section>
+
+  <!-- 15: Paradise faceplates, story -->
+  <section class="page mag mag-fp" aria-label="Paradise faceplates">
+    <div class="m-pad">
+      <h2 class="m-h">New faces for your Tamagotchi Paradise.</h2>
+      <p class="m-dek">Bunsoootchi’s printable faceplates give the Tamagotchi Paradise a whole new face, made at home on an ordinary printer.</p>
+      <div class="m-body"><p>The Paradise faceplates pack covers a lot of ground: a pixel galaxy, a beach scene, a Halloween party, a retro UFO, a pastel sky, and a legendary monster, among others.</p><p>The faceplates arrive as digital files instead of a parcel. Owners drop each design into a document app, size it to 4.7 cm wide, which is the width that fits the Paradise, and print.</p></div>
+      <a class="cta" href="https://ko-fi.com/s/458d6fbcbe" target="_blank" rel="noopener">Visit the faceplates page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      <figure class="m-fig"><div class="ph"><img src="book/img/faceplates-photo.webp" width="1007" height="777" alt="A starry printed faceplate on a pink Tamagotchi Paradise" loading="lazy"></div><figcaption class="cap">A printed faceplate on a Tamagotchi Paradise.</figcaption></figure>
+    </div>
+    <div class="foot"><span>15</span><span>Paradise faceplates</span></div>
+  </section>
+  <!-- 16: Paradise faceplates, the catalogue -->
+  <section class="page fp-art" aria-label="Faceplate designs">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Paradise faceplates</p><p class="pi-d">Custom faceplates for the Tamagotchi Paradise, printed at home.</p></div>
+    <div class="fp-in">
+      <ul class="fp-grid">
+        <li><img src="book/img/fp-galaxy.webp" alt="Pixel galaxy faceplate" loading="lazy"><span class="no">1</span></li>
+        <li><img src="book/img/fp-beach.webp" alt="Beach scene faceplate" loading="lazy"><span class="no">2</span></li>
+        <li><img src="book/img/fp-halloween.webp" alt="Halloween party faceplate" loading="lazy"><span class="no">3</span></li>
+        <li><img src="book/img/fp-rainbow.webp" alt="Rainbow stars faceplate" loading="lazy"><span class="no">4</span></li>
+        <li><img src="book/img/fp-ufo.webp" alt="Retro UFO faceplate" loading="lazy"><span class="no">5</span></li>
+        <li><img src="book/img/fp-forest.webp" alt="Forest grass faceplate" loading="lazy"><span class="no">6</span></li>
+        <li><img src="book/img/fp-pastel.webp" alt="Pastel sky faceplate" loading="lazy"><span class="no">7</span></li>
+        <li><img src="book/img/fp-starry.webp" alt="Starry blue faceplate" loading="lazy"><span class="no">8</span></li>
+        <li><img src="book/img/fp-monster.webp" alt="Legendary monster faceplate" loading="lazy"><span class="no">9</span></li>
+      </ul>
+      <ol class="fp-key"><li><b>1</b> Pixel galaxy</li><li><b>2</b> Beach scene</li><li><b>3</b> Halloween party</li><li><b>4</b> Rainbow stars</li><li><b>5</b> Retro UFO</li><li><b>6</b> Forest grass</li><li><b>7</b> Pastel sky</li><li><b>8</b> Starry blue</li><li><b>9</b> Legendary monster</li></ol>
+    </div>
+  </section>
+
+  <!-- 17: RoundedRaff, full bleed -->
+  <section class="page m-photo rr-art" aria-label="RoundedRaff on the Xteink X4">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">RoundedRaff</p><p class="pi-d">A rounded theme for CrossPoint on the Xteink X4 e-reader, now part of CrossPoint.</p></div>
+    <div class="bleed"><img src="book/img/roundedraff.webp" alt="The Xteink X4 showing the RoundedRaff home screen" loading="lazy"></div>
+  </section>
+  <!-- 18: RoundedRaff, story -->
+  <section class="page mag mag-rr dark" aria-label="RoundedRaff">
+    <div class="m-pad">
+      <h2 class="m-h">A rounded theme for the Xteink X4.</h2>
+      <p class="m-dek">RoundedRaff, bunsoootchi’s theme for CrossPoint, gives the Xteink X4 e-reader a softer, rounder look.</p>
+      <div class="m-body"><p>The design starts on the home screen, where RoundedRaff puts the cover of the current book front and center beside soft rounded buttons. The same look runs through settings, recent books, and the file browser. Underneath, nothing changes: RoundedRaff is built on the official CrossPoint code and only touches the visuals.</p><p>RoundedRaff is now officially part of CrossPoint. X4 owners can flash the latest version from crosspointreader.com and switch to RoundedRaff under Settings, UI Theme.</p></div>
+      <a class="cta" href="https://ko-fi.com/s/4d63b4fb76" target="_blank" rel="noopener">Visit the RoundedRaff page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      <figure class="m-fig"><div class="ph"><img src="book/img/rr-wall.webp" width="1800" height="1610" alt="A wall of RoundedRaff screens" loading="lazy"></div><figcaption class="cap">Home, settings, recent books, and the file browser.</figcaption></figure>
+    </div>
+    <div class="foot"><span>18</span><span>RoundedRaff</span></div>
+  </section>
+
+  <!-- 19: Secret project, story -->
+  <section class="page mag mag-sc" aria-label="Secret project">
+    <div class="m-pad">
+      <h2 class="m-h">Shh, it's a secret.</h2>
+      <p class="m-dek">Bunsoootchi’s next project is still under wraps, filed away as Case No. 0026.</p>
+      <div class="m-body"><p>Details are scarce. The new project is a tiny thing for some people, it’s due sometime soon, and in bunsoootchi’s words, the project will be “so so very cute.”</p><p>Anyone hoping to hear first should follow bunsoootchi on Ko-fi and Instagram, where the reveal lands before anywhere else.</p></div>
+      <a class="cta" href="./secret/">Visit the Secret project page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
+      <blockquote class="m-pull">“It will be so so very cute.”</blockquote>
+    </div>
+    <div class="foot"><span>19</span><span>Secret project</span></div>
+  </section>
+  <!-- 20: Secret project, the case file -->
+  <section class="page sc-art" aria-label="A classified case file">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Secret project</p><p class="pi-d">Details are scarce, but the project is a <span class="redact">nice try</span> for <span class="redact">not telling</span>, and it <span class="redact">stop peeking</span>.</p></div>
+    <div class="file">
+      <span class="stamp">Top secret</span>
+      <p class="f-no">Case file No. 0026</p>
+      <dl class="f-dl">
+        <dt>Codename</dt><dd>nice try</dd>
+        <dt>Status</dt><dd>so secret</dd>
+        <dt>For</dt><dd>you, probably</dd>
+        <dt>Budget</dt><dd>one iced coffee</dd>
+        <dt>Leaks</dt><dd>0 (so far)</dd>
+      </dl>
+      <div class="f-bars" aria-hidden="true"><i style="width:94%"></i><i style="width:78%"></i><i style="width:88%"></i><i style="width:52%"></i></div>
+      <p class="f-sign">Do not open</p>
+    </div>
+  </section>
+
+  <!-- 21: art opener -->
   <section class="page art-a" aria-label="Making art">
     <div class="pad">
       <h2 class="h-xl">Making art</h2>
-      <p class="dek">Small, quirky, and cozy things. Follow on Instagram for new random creations!</p>
+      <p class="dek">Bunsoootchi’s small, quirky, and cozy handmade pieces, with new ones posted on Instagram.</p>
       <a class="art-feature" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Kyutichi doodle, on Instagram"><img src="book/img/kyutichi.webp" width="1400" height="1400" alt="" loading="lazy"></a>
     </div>
-    <div class="foot"><span>11</span><span>Making art</span></div>
+    <div class="foot"><span>21</span><span>Making art</span></div>
   </section>
-  <!-- 12: art spread: every piece whole, never bigger than its real size; the script lays the rows out to fill the page -->
+  <!-- 22: art spread: every piece whole, never bigger than its real size; the script lays the rows out to fill the page -->
   <section class="page art-b" aria-label="More art">
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Making art</p><p class="pi-d">Paintings, needle felting, 3D prints, and the odd Furby repair.</p></div>
     <div class="mosaic">
       <a class="tile panel" style="background:#E4E2F6" data-k="ghost" data-w="599" data-h="599" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="Ghost in a starry sky, on Instagram"><img src="./art/cosmic-ghost.webp" alt="" loading="lazy"></a>
       <a class="tile" data-k="furbys" data-w="700" data-h="384" href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener" aria-label="My Furby collection, on Instagram"><img src="./art/furby-collection.webp" alt="" loading="lazy"></a>
@@ -553,23 +760,23 @@
     </div>
   </section>
 
-  <!-- 13: contact -->
+  <!-- 23: contact -->
   <section class="page contact" aria-label="Contact me">
     <div class="pad">
       <h2 class="h-xl">Contact me</h2>
-      <p class="dek">Found a bug, or just want to say hi? Here's where to find me.</p>
+      <p class="dek">Bug reports, questions, and hellos all reach bunsoootchi here.</p>
       <ul class="colophon">
         <li><a href="mailto:bunsoootchi@gmail.com"><span class="label">Email</span><span class="v">bunsoootchi@gmail.com</span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
         <li><a href="https://www.instagram.com/bunsoootchi/" target="_blank" rel="noopener"><span class="label">Instagram</span><span class="v">@bunsoootchi</span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
-        <li><a href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener"><span class="label">Ko-fi</span><span class="v">Support on Ko-fi<small>Tips are always welcome. Thank you!</small></span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
+        <li><a href="https://ko-fi.com/bunsoootchi" target="_blank" rel="noopener"><span class="label">Ko-fi</span><span class="v">Support on Ko-fi<small>Tips help bunsoootchi keep making things.</small></span><span class="arr" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></span></a></li>
       </ul>
     </div>
-    <div class="foot"><span>13</span><span>Contact me</span></div>
+    <div class="foot"><span>23</span><span>Contact me</span></div>
   </section>
-  <!-- 14: back cover -->
+  <!-- 24: back cover -->
   <section class="page backcover" aria-label="The end">
     <div class="inner"><img src="./mascot.webp" alt="" loading="lazy"><p>The end, for now</p></div>
-    <div class="foot on-dark"><span>14</span><span>© 2026 bunsoootchi</span></div>
+    <div class="foot on-dark"><span>24</span><span>© 2026 bunsoootchi</span></div>
   </section>
 </template>
 
@@ -586,7 +793,7 @@ const back = document.createElement('div'); back.className = 'cback'; shade.appe
     p.querySelectorAll('video[poster]').forEach(v => { v.dataset.poster = v.getAttribute('poster'); v.removeAttribute('poster'); }); }); }
 const pages = [...document.getElementById('pages').content.children].filter(n => n.classList && n.classList.contains('page')).map(p => document.importNode(p, true));
 const SPREADS = pages.length / 2;
-const ids = ['who', 'made', 'performatively', 'ohaiyou', 'kinbits', 'art', 'contact'];
+const ids = ['who', 'made', 'performatively', 'ohaiyou', 'kinbits', 'weddingotchi', 'furble', 'faceplates', 'roundedraff', 'secret', 'art', 'contact'];
 const ribbons = [...document.querySelectorAll('.ribbon')];
 const single = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -596,7 +803,14 @@ let C = null;     // the page that is curling right now
 
 const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.setAttribute('aria-hidden', 'true');
 // one page at a time: the 3D scene sits on top of the intro, so the first page is never only the scene
-const seq = () => mode === 'two' ? pages : pages.slice(1);
+// one page at a time: spreads whose words sit on the left show their main picture first
+const VISUAL_FIRST = [3, 5, 7, 9, 10];
+let phoneSeq = null;
+const seq = () => {
+  if (mode === 'two') return pages;
+  if (!phoneSeq) { phoneSeq = pages.slice(); VISUAL_FIRST.forEach(sp => { [phoneSeq[2 * sp], phoneSeq[2 * sp + 1]] = [pages[2 * sp + 1], pages[2 * sp]]; }); phoneSeq = phoneSeq.slice(1); }
+  return phoneSeq;
+};
 const maxPos = () => mode === 'two' ? SPREADS - 1 : seq().length - 1;
 const spreadOf = pos => mode === 'two' ? pos : Math.floor((pos + 1) / 2);
 const posOfSpread = s => mode === 'two' ? s : (s === 0 ? 0 : 2 * s - 1);
@@ -620,7 +834,7 @@ function settle() {
 }
 // the bookmark for a page: its tab drops and turns blue (right away on a click, before the page has turned)
 function markRibbons(pos) {
-  const s = spreadOf(pos), mark = s >= 6 ? 6 : s >= 1 ? 1 : 0;
+  const s = spreadOf(pos), mark = s >= 11 ? 11 : s >= 1 ? 1 : 0;
   ribbons.forEach(r => r.setAttribute('aria-current', String(+r.dataset.spread === mark)));
 }
 // pictures load only for the pages near the open one (and every page a bookmark flight passes), so the first visit stays light
@@ -926,10 +1140,10 @@ book.addEventListener('click', e => {
     const pg = pl.closest('.page'), K = KB_PLACES[pl.dataset.clip], bg = pg.querySelector('.kb-bg');
     if (bg && K) {
       bg.classList.add('out');
-      setTimeout(() => { bg.classList.toggle('dusk', !!K.dusk); bg.onload = () => bg.classList.remove('out'); bg.src = `./kinbits/img/${K.bg}.webp`; if (bg.complete) bg.classList.remove('out'); }, 180);
-      pg.querySelectorAll('.kb-fg').forEach((im, n) => { im.src = `./kinbits/img/${K.fg[n]}.webp`; im.classList.toggle('flip', KB_FACES[K.fg[n]] === (n ? 'r' : 'l')); im.classList.remove('hop'); void im.offsetWidth; im.classList.add('hop'); });
+      setTimeout(() => { bg.classList.toggle('dusk', !!K.dusk); bg.onload = () => bg.classList.remove('out'); bg.src = `../kinbits/img/${K.bg}.webp`; if (bg.complete) bg.classList.remove('out'); }, 180);
+      pg.querySelectorAll('.kb-fg').forEach((im, n) => { im.src = `../kinbits/img/${K.fg[n]}.webp`; im.classList.toggle('flip', KB_FACES[K.fg[n]] === (n ? 'r' : 'l')); im.classList.remove('hop'); void im.offsetWidth; im.classList.add('hop'); });
     }
-    v.poster = `./kinbits/img/clip-${pl.dataset.clip}.webp`; v.src = `./kinbits/img/clip-${pl.dataset.clip}.mp4`;
+    v.poster = `../kinbits/img/clip-${pl.dataset.clip}.webp`; v.src = `../kinbits/img/clip-${pl.dataset.clip}.mp4`;
     if (!v.dataset.paused) v.play().catch(() => {});
     return;
   }
@@ -1037,7 +1251,7 @@ function searchArt(it, W, H, g, D) {
 function layoutArt() {
   const pg = pages.find(p => p.classList.contains('art-b')); if (!pg) return;
   const tiles = [...pg.querySelectorAll('.mosaic .tile')];
-  const W = mode === 'two' ? innerWidth / 2 : innerWidth, H = innerHeight, g = mode === 'two' ? 6 : 4;
+  const W = mode === 'two' ? innerWidth / 2 : innerWidth, H = mode === 'two' ? innerHeight : Math.round(innerHeight * .8), g = mode === 'two' ? 6 : 4;
   const D = Math.min(2, Math.max(1, devicePixelRatio || 1));
   const it = tiles.map(el => ({el, k: el.dataset.k, w: +el.dataset.w, h: +el.dataset.h, ar: el.dataset.k === 'more' ? 1 : +el.dataset.w / +el.dataset.h, cap: !!el.querySelector('.cap')}));
   const n = it.length;
