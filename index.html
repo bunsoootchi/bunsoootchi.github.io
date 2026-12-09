@@ -367,7 +367,7 @@
     .mag .m-body { font-size: clamp(11.5px, min(2.15cqw, 1.95cqh), 16.5px); line-height: 1.5; }
     .mag .m-pull { font-size: clamp(22px, min(9cqw, 7cqh), 84px); }
     .pad, .side-l .pad, .side-r .pad, .mag .m-pad { bottom: calc(4.2cqh + 22px); padding-bottom: 1.5cqh; overflow-y: auto; overscroll-behavior: contain; }
-    .side-l .pad, .side-l .m-pad { padding-top: max(9cqh, 60px); }
+    .slot.side-l .pad, .slot.side-l .m-pad { padding-top: max(9cqh, 60px); }
     .letter .pad, .contents-b .pad { justify-content: safe center; }
     .lead .img { aspect-ratio: 16 / 6; }
     .lead h3 { font-size: clamp(20px, min(5.4cqw, 5.2cqh), 48px); }
@@ -383,7 +383,7 @@
   }
   @media (min-width: 761px) and (min-aspect-ratio: 801/1000) and (max-height: 660px) {
     .pad, .side-r .pad, .mag .m-pad, .feature .pad { padding-top: 6.5cqh; }
-    .side-l .pad, .side-l .m-pad { padding-top: max(6.5cqh, 60px); }
+    .slot.side-l .pad, .slot.side-l .m-pad { padding-top: max(6.5cqh, 60px); }
     .mag .m-h { margin-bottom: 1.8cqh; }
     .mag .m-dek { margin-bottom: 1.6cqh; padding-top: 1.4cqh; }
     .mag .m-fig { margin-top: 2cqh; }
