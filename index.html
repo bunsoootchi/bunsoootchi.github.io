@@ -48,7 +48,8 @@
 
   /* ================= THE BOOK: full screen ================= */
   .book, .book * { touch-action: none; }
-  .book { position: fixed; inset: 0; perspective: 2400px; perspective-origin: 50% 45%; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; background: #fff; }
+  .book { position: fixed; left: 0; right: 0; top: 0; height: 100%; height: 100dvh;   /* only the space between the browser's top and bottom bars */
+    perspective: 2400px; perspective-origin: 50% 45%; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; background: #fff; }
   .slot { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
   .slot-l { left: 0; } .slot-r { left: 50%; }
   .slot > .page { position: absolute; inset: 0; }
@@ -412,6 +413,9 @@
     .slot { width: 100%; } .slot-l { display: none; } .slot-r { left: 0; }
     .gutter { left: 0; width: 7vw; transform: none; background: linear-gradient(90deg, rgba(21,23,42,.12), rgba(21,23,42,.03) 40%, transparent); }
     .pad, .side-l .pad, .side-r .pad { padding: 12cqh 8cqw 11cqh 10cqw; }
+    /* phones: every line of text runs the full width of the page */
+    .pad p, .pad .dek, .pad .body, .m-pad p, .m-pad .m-dek, .ph-intro .pi-d, .ph-intro { max-width: none; }
+    .pad h1, .pad h2, .m-pad .m-h { text-wrap: wrap; }
     .foot, .side-l .foot, .side-r .foot { left: 10cqw; right: 8cqw; flex-direction: row; }
     .ribbons { left: 14px; gap: 5px; }
     .ribbon { height: 40px; padding: 11px 11px 0; font-size: 11.5px; }
@@ -420,7 +424,7 @@
     .ribbon[aria-current="true"]:hover { --drop: 8px; --lift: 4px; }
     .curl { width: 96px; height: 96px; }
     .book { perspective: 1100px; perspective-origin: 20% 50%; }
-    .h-xl { font-size: calc(clamp(44px, 15cqw, 96px) * var(--ts-inv, 1)); }
+    .h-xl { font-size: calc(clamp(38px, 11cqw, 56px) * var(--ts-inv, 1)); }
     .letter .scene-top { display: block; position: absolute; left: 0; right: 0; top: 0; height: 42cqh; }
     .letter .pad { justify-content: flex-start; padding-top: 45cqh; }
     .letter .hi { font-size: 22px; }
@@ -441,7 +445,7 @@
     .mag .m-fig .ph { min-height: 16cqh; }
     .mag .m-fig.strip .ph { padding: 1.4cqh 4%; }
     .mag .foot { left: 10cqw; right: 8cqw; }
-    .mag-sc .m-pull { font-size: clamp(40px, 14cqw, 64px); margin-top: 3.2cqh; }
+    .mag-sc .m-pull { font-size: clamp(24px, 7cqw, 32px); margin-top: 4cqh; }   /* a pull quote, never louder than the page title */
     /* short screens: a text page sits between the bookmarks and the footer, and its type is fitted to the height (fitPage), so nothing scrolls or sits on anything */
     .pad, .side-l .pad, .side-r .pad, .mag .m-pad { top: 58px; bottom: calc(4.2cqh + 26px); padding-top: max(8px, calc(12cqh - 58px)); padding-bottom: 2cqh; overflow: clip; }
     .mag .m-pad { padding-top: max(8px, calc(11cqh - 58px)); }
@@ -497,7 +501,7 @@
     .toc h3 { font-size: 16.5px; }
     .toc p { font-size: 12.5px; line-height: 1.3; margin-top: 2px; }
     /* short phones (Fold cover, Duo, wide Pura): smaller type so each text page fits without scrolling */
-    .h-l { font-size: clamp(28px, min(9.4cqw, 7.2cqh), 96px); }
+    .h-l { font-size: clamp(26px, min(8cqw, 6.4cqh), 40px); }
     .feature h2 { margin-bottom: 2cqh; }
     .feature .dek, .kb-text .dek { font-size: 16px; line-height: 1.38; margin-bottom: 2.2cqh; }
     .pull { margin: 2cqh 0; padding: 1.6cqh 0 0; font-size: clamp(19px, 3.6cqh, 26px); }
@@ -563,7 +567,7 @@
       <a class="lead" href="#performatively">
         <div class="img"><img src="./art/cards/performatively.webp" alt="" loading="lazy"><span class="num">01</span></div>
         <div class="meta"><h3>Performatively</h3><span class="pg">p. 05</span>
-          <p class="body">An e-reader for the Galaxy Z Fold 8 that keeps the book on the big inner screen and shows its cover off on the outside.</p></div>
+          <p class="body">A Galaxy Z Fold 8 e-reader that shows your book’s cover on the outside screen.</p></div>
       </a>
     </div>
     <div class="foot"><span>03</span><span>What I made</span></div>
@@ -572,14 +576,14 @@
   <section class="page contents-b" aria-label="More things I made">
     <div class="pad">
       <ol class="toc">
-        <li><a href="#ohaiyou"><span class="t"><img src="./art/cards/ohaiyou.webp" alt="" loading="lazy"><span class="n">02</span></span><div><h3>Ohaiyou <span class="pg">p. 07</span></h3><p>A cozy journal where a little pet listens to your day, then Ohaiyou writes the diary entry.</p></div></a></li>
-        <li><a href="#kinbits"><span class="t"><img src="./art/cards/kinbits.webp" alt="" loading="lazy"><span class="n">03</span></span><div><h3>Kinbits <span class="pg">p. 09</span></h3><p>A tiny pet game: hatch a Kinbit, dress it up, and take it on day trips until your Kinbit starts a family of its own.</p></div></a></li>
-        <li><a href="#weddingotchi"><span class="t"><img src="./art/cards/weddingotchi.webp" alt="" loading="lazy"><span class="n">04</span></span><div><h3>Weddingotchi <span class="pg">p. 11</span></h3><p>Weddingotchi marries a Tamagotchi Meets or On to a character the owner drew.</p></div></a></li>
-        <li><a href="#furble"><span class="t"><img src="./art/cards/furble.webp" alt="" loading="lazy"><span class="n">05</span></span><div><h3>FurBLE Plus <span class="pg">p. 13</span></h3><p>FurBLE Plus controls a Furby Connect over Bluetooth, straight from Chrome.</p></div></a></li>
-        <li><a href="#faceplates"><span class="t"><img src="./art/cards/faceplates.webp" alt="" loading="lazy"><span class="n">06</span></span><div><h3>Paradise faceplates <span class="pg">p. 15</span></h3><p>Custom faceplates for the Tamagotchi Paradise, printed at home.</p></div></a></li>
-        <li><a href="#roundedraff"><span class="t"><img src="./art/cards/roundedraff.webp" alt="" loading="lazy"><span class="n">07</span></span><div><h3>RoundedRaff <span class="pg">p. 17</span></h3><p>A rounded theme for CrossPoint on the Xteink X4 e-reader, now part of CrossPoint.</p></div></a></li>
+        <li><a href="#ohaiyou"><span class="t"><img src="./art/cards/ohaiyou.webp" alt="" loading="lazy"><span class="n">02</span></span><div><h3>Ohaiyou <span class="pg">p. 07</span></h3><p>A cozy journal where a little pet listens to your day.</p></div></a></li>
+        <li><a href="#kinbits"><span class="t"><img src="./art/cards/kinbits.webp" alt="" loading="lazy"><span class="n">03</span></span><div><h3>Kinbits <span class="pg">p. 09</span></h3><p>A tiny pet game where your Kinbit grows a family.</p></div></a></li>
+        <li><a href="#weddingotchi"><span class="t"><img src="./art/cards/weddingotchi.webp" alt="" loading="lazy"><span class="n">04</span></span><div><h3>Weddingotchi <span class="pg">p. 11</span></h3><p>Marry your Tamagotchi to a character you drew.</p></div></a></li>
+        <li><a href="#furble"><span class="t"><img src="./art/cards/furble.webp" alt="" loading="lazy"><span class="n">05</span></span><div><h3>FurBLE Plus <span class="pg">p. 13</span></h3><p>Control a Furby Connect from Chrome.</p></div></a></li>
+        <li><a href="#faceplates"><span class="t"><img src="./art/cards/faceplates.webp" alt="" loading="lazy"><span class="n">06</span></span><div><h3>Paradise faceplates <span class="pg">p. 15</span></h3><p>Tamagotchi Paradise faceplates you print at home.</p></div></a></li>
+        <li><a href="#roundedraff"><span class="t"><img src="./art/cards/roundedraff.webp" alt="" loading="lazy"><span class="n">07</span></span><div><h3>RoundedRaff <span class="pg">p. 17</span></h3><p>A rounded theme for the Xteink X4 e-reader.</p></div></a></li>
         <li><a href="#secret"><span class="t secret-t"><span class="n">08</span>TOP<br>SECRET</span><div><h3>Secret project <span class="pg">p. 19</span></h3><p>Details are scarce, but the project is a <span class="redact">nice try</span> for <span class="redact">not telling</span>, and it <span class="redact">stop peeking</span>.</p></div></a></li>
-        <li><a href="#art"><span class="t"><img src="./art/kyutichi.webp" alt="" loading="lazy"><span class="n">09</span></span><div><h3>Making art <span class="pg">p. 21</span></h3><p>Paintings, needle felting, 3D prints, and the odd Furby repair.</p></div></a></li>
+        <li><a href="#art"><span class="t"><img src="./art/kyutichi.webp" alt="" loading="lazy"><span class="n">09</span></span><div><h3>Making art <span class="pg">p. 21</span></h3><p>Paintings, needle felting, and 3D prints.</p></div></a></li>
       </ol>
     </div>
     <div class="foot"><span>04</span><span>What I made</span></div>
@@ -587,7 +591,7 @@
 
   <!-- 5: Performatively, full-bleed cover -->
   <section class="page perf-art" aria-label="Performatively on the outer screen">
-    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Performatively</p><p class="pi-d">An e-reader for the Galaxy Z Fold 8 that keeps the book on the big inner screen and shows its cover off on the outside.</p></div>
+    <div class="ph-intro" aria-hidden="true"><p class="pi-n">Performatively</p><p class="pi-d">A Galaxy Z Fold 8 e-reader that shows your book’s cover on the outside screen.</p></div>
     <div class="bleed">
       <img src="book/img/fold-front.webp" width="928" height="738" alt="Pride and Prejudice's cover on the Fold's front screen" loading="lazy">
       <img src="book/img/fold-inner.webp" width="1048" height="817" alt="The book open on the Fold's inner screen" loading="lazy">
@@ -597,7 +601,7 @@
   <section class="page feature" aria-label="Performatively">
     <div class="pad">
       <h2 class="h-l">Let the world know what you're reading.</h2>
-      <p class="dek">Performatively is an e-reader for the Galaxy Z Fold 8, with the book inside and its cover on the outside for the whole train to see.</p>
+      <p class="dek">Performatively is a Galaxy Z Fold 8 e-reader that shows your book’s cover on the outside for the whole train to see.</p>
       <p class="pull">Reading was always cool. Now it's visible.</p>
       <div class="badges">
         <a class="badge gp" href="https://play.google.com/store/apps/details?id=com.bunsoootchi.performatively" target="_blank" rel="noopener"><img src="./performatively/img/google-play-badge.png" alt="Get it on Google Play"></a>
@@ -612,7 +616,7 @@
   <section class="page feature ohaiyou-text" aria-label="Ohaiyou">
     <div class="pad">
       <h2 class="h-l">A cozy journal with a pet who listens.</h2>
-      <p class="dek">In Ohaiyou, a little pet listens to the story of your day, and Ohaiyou turns that chat into a diary entry.</p>
+      <p class="dek">In Ohaiyou, a little pet listens to your day and turns the chat into a diary entry.</p>
       <div class="pets">
         <button class="pet" aria-label="Say hi to Milo"><img src="./ohaiyou/img/pet-milo.webp" alt=""></button>
         <button class="pet" aria-label="Say hi to the dino"><img src="./ohaiyou/img/pet-dino.webp" alt=""></button>
@@ -674,7 +678,7 @@
   <section class="page feature kb-text" aria-label="Kinbits">
     <div class="pad">
       <h2 class="h-l">Raise a tiny Kinbit family.</h2>
-      <p class="dek">In Kinbits, players hatch a Kinbit, dress the little pet up, and take it on day trips until the Kinbit starts a family of its own.</p>
+      <p class="dek">In Kinbits, you hatch a Kinbit, dress it up, and take it on day trips until it starts a family of its own.</p>
       <p class="body">Kinbits is coming soon to iOS and Android.</p>
       <div class="badges" style="margin-top:5cqh">
         <a class="cta solid" href="./kinbits/#waitlist">Join the waitlist</a>
@@ -695,7 +699,7 @@
     <div class="m-pad">
       <h2 class="m-h">Marry your Tamagotchi to a character you drew.</h2>
       <p class="m-dek">Weddingotchi lets Tamagotchi Meets and On owners marry their Tama to a character they drew themselves, over Bluetooth, from a Chrome tab.</p>
-      <div class="m-body"><p>Getting a custom character onto a Tamagotchi Meets or On usually takes a Windows PC or a phone app. Weddingotchi needs neither. Artists draw their character onto a pose template in any art app, upload the drawing, and check a preview before anything reaches the toy.</p><p>From there, an adult Tama heads out on a Visit and comes home married. Marry Character mixes the drawing’s genes into the family, while Get Character lets a baby grow up into the drawing itself. Fixed Color keeps the artist’s palette after the wedding, and accessories can sit in front of the character or behind.</p><p>Weddingotchi is free and runs in Chrome or Edge on Mac, Windows, and Android, with an export for MyMeets on Windows. MyMeets, the Hexmate team, and MixingMeets all get a thank-you in the credits.</p></div>
+      <div class="m-body"><p>No Windows PC or phone app needed: draw on a pose template in any art app, upload it, and check the preview.</p><p>An adult Tama goes on a Visit and comes home married to your drawing.</p><p>Weddingotchi is free in Chrome or Edge on Mac, Windows, and Android.</p></div>
       <a class="cta solid" href="https://ko-fi.com/s/abc64b288d" target="_blank" rel="noopener">Visit the Weddingotchi page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       
     </div>
@@ -719,7 +723,7 @@
     <div class="m-pad">
       <h2 class="m-h">Control your Furby Connect from Chrome.</h2>
       <p class="m-dek">FurBLE Plus is a web app that puts a Furby Connect under the control of a Chrome tab, no official app required.</p>
-      <div class="m-body"><p>FurBLE Plus comes with song packs that get a Furby Connect singing pop hits, from Call Me Maybe and Party Rock to Gangnam Style. Beyond the songs sit buttons for voices, dancing, a birthday song, Pirate and Ninja dreams, and do-re-mi notes for anyone who wants to compose.</p><p>For tinkerers, FurBLE Plus changes the antenna color, runs eye and sensor tests, and uploads DLC packs such as Orks, Science, and Daleks. The one house rule: reset the Furby before every upload by turning the toy upside down and holding its tongue and tail for ten seconds.</p><p>FurBLE Plus works in Chrome on Android and on computers. iPhone isn’t supported.</p></div>
+      <div class="m-body"><p>FurBLE Plus gets a Furby Connect singing pop hits like Call Me Maybe and Gangnam Style, with buttons for voices, dancing, and do-re-mi notes too.</p><p>Tinkerers can change the antenna color, run sensor tests, and upload DLC packs like Daleks. Just reset the Furby before every upload.</p><p>FurBLE Plus works in Chrome on Android and on computers. iPhone isn’t supported.</p></div>
       <a class="cta solid blue" href="https://bunsoootchi.github.io/furble/" target="_blank" rel="noopener">Visit the FurBLE Plus page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
     </div>
     <div class="foot"><span>14</span><span>FurBLE Plus</span></div>
@@ -730,7 +734,7 @@
     <div class="m-pad">
       <h2 class="m-h">New faces for your Tamagotchi Paradise.</h2>
       <p class="m-dek">The Paradise faceplates give the Tamagotchi Paradise a whole new face, made at home on an ordinary printer.</p>
-      <div class="m-body"><p>The Paradise faceplates pack covers a lot of ground: a pixel galaxy, a beach scene, a Halloween party, a retro UFO, a pastel sky, and a legendary monster, among others.</p><p>The faceplates arrive as digital files instead of a parcel. Owners drop each design into a document app, size it to 4.7 cm wide, which is the width that fits the Paradise, and print.</p></div>
+      <div class="m-body"><p>The pack has a pixel galaxy, a beach, a Halloween party, a retro UFO, and more.</p><p>The faceplates come as digital files. Size each design to 4.7 cm wide and print.</p></div>
       <a class="cta solid blue pill" href="https://ko-fi.com/s/458d6fbcbe" target="_blank" rel="noopener">Visit the faceplates page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       <figure class="m-fig"><div class="ph"><img src="book/img/faceplates-photo.webp" width="1007" height="777" alt="A starry printed faceplate on a pink Tamagotchi Paradise" loading="lazy"></div><figcaption class="cap">A printed faceplate on a Tamagotchi Paradise.</figcaption></figure>
     </div>
@@ -765,7 +769,7 @@
     <div class="m-pad">
       <h2 class="m-h">A rounded theme for the Xteink X4.</h2>
       <p class="m-dek">RoundedRaff is a theme for CrossPoint that gives the Xteink X4 e-reader a softer, rounder look.</p>
-      <div class="m-body"><p>The design starts on the home screen, where RoundedRaff puts the cover of the current book front and center beside soft rounded buttons. The same look runs through settings, recent books, and the file browser. Underneath, nothing changes: RoundedRaff is built on the official CrossPoint code and only touches the visuals.</p><p>RoundedRaff is now officially part of CrossPoint. X4 owners can flash the latest version from crosspointreader.com and switch to RoundedRaff under Settings, UI Theme.</p></div>
+      <div class="m-body"><p>RoundedRaff puts your book’s cover front and center beside soft rounded buttons.</p><p>RoundedRaff is now part of CrossPoint: pick it under Settings, UI Theme.</p></div>
       <a class="cta solid light pill" href="https://ko-fi.com/s/4d63b4fb76" target="_blank" rel="noopener">Visit the RoundedRaff page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       <figure class="m-fig"><div class="ph"><img src="book/img/rr-wall.webp" width="1800" height="1610" alt="A wall of RoundedRaff screens" loading="lazy"></div><figcaption class="cap">Home, settings, recent books, and the file browser.</figcaption></figure>
     </div>
@@ -777,7 +781,7 @@
     <div class="m-pad">
       <h2 class="m-h">Shh, it's a secret.</h2>
       <p class="m-dek">My next project is still under wraps, filed away as Case No. 0026.</p>
-      <div class="m-body"><p>Details are scarce. The new project is a tiny thing for some people, and it’s due sometime soon.</p><p>Anyone hoping to hear first should follow me on Ko-fi and Instagram, where the reveal lands before anywhere else.</p></div>
+      <div class="m-body"><p>Details are scarce, but it’s a tiny thing and it’s coming soon.</p><p>Follow me on Ko-fi and Instagram to hear about it first.</p></div>
       <a class="cta solid sun" href="./secret/">Visit the Secret project page <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h19M14 1l6 6-6 6"/></svg></a>
       <blockquote class="m-pull">“It will be so so very cute.”</blockquote>
     </div>
@@ -897,13 +901,16 @@ function fitPage(page) {
   fitIntro(page); fitFile(page);
   page.querySelectorAll('.pad, .m-pad').forEach(el => {
     el.querySelectorAll('img').forEach(i => { if (!i.complete && !i.dataset.fit) { i.dataset.fit = 1; i.addEventListener('load', () => fitPage(page), {once: true}); } });
-    const kids = [...el.children];
-    kids.forEach(k => k.style.zoom = '');
+    // big headings give up their size first (down to 62%), so the reading text keeps its size
+    const heads = [...el.querySelectorAll('h1, h2, .m-h, .m-pull, .pull')].filter(h => !h.querySelector('img'));   // the logo keeps its size
+    const kids = [...el.children].filter(k => !heads.includes(k));
+    heads.concat(kids).forEach(k => k.style.zoom = '');
     const fits = () => el.scrollHeight <= el.clientHeight + 1;
     if (fits()) return;
-    let lo = .5, hi = 1;
-    for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; kids.forEach(k => k.style.zoom = m); if (fits()) lo = m; else hi = m; }
-    kids.forEach(k => k.style.zoom = lo);
+    const search = (set, lo, apply) => { let hi = 1; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; apply(set, m); if (fits()) lo = m; else hi = m; } apply(set, lo); return lo; };
+    const zoomAll = (set, m) => set.forEach(k => k.style.zoom = m);
+    if (heads.length) { zoomAll(heads, .62); if (fits()) { search(heads, .62, zoomAll); return; } }
+    search(kids, .5, zoomAll);
   });
 }
 // a phone set to larger text scales every font; read that factor once so the art pieces can keep their designed size
@@ -940,7 +947,7 @@ function shrinkFile(page, f) {
 }
 readTextScale();
 const fitAll = () => { readTextScale(); pages.forEach(p => { if (p.isConnected) fitPage(p); }); };
-addEventListener('resize', fitAll);
+addEventListener('resize', fitAll); window.visualViewport && visualViewport.addEventListener('resize', fitAll);   // the browser's top and bottom bars appearing or hiding
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener('load', () => setTimeout(fitAll, 300));   // pictures and fonts have all landed: measure once more
 function settle() {
