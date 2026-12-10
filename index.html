@@ -65,6 +65,8 @@
   .cback { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
   .cback .tint { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
   .turning .slot { pointer-events: none; }
+  /* each page and the turning page's back keep their own GPU layer, so a turn only moves and clips them and never repaints their pictures and text */
+  .slot > .page, .cback > div { will-change: transform; }
 
   /* ================= PAGE ================= */
   .page { container-type: size; background: var(--paper); overflow: hidden; }
@@ -447,10 +449,10 @@
     .mag .foot { left: 10cqw; right: 8cqw; }
     .mag-sc .m-pull { font-size: clamp(24px, 7cqw, 32px); margin-top: 4cqh; }   /* a pull quote, never louder than the page title */
     /* short screens: a text page sits between the bookmarks and the footer, and its type is fitted to the height (fitPage), so nothing scrolls or sits on anything */
-    .pad, .side-l .pad, .side-r .pad, .mag .m-pad { top: 58px; bottom: calc(4.2cqh + 26px); padding-top: max(8px, calc(12cqh - 58px)); padding-bottom: 2cqh; overflow: clip; }
+    .foot { display: none; }   /* phones: no page number or title bar; the page gets that space */
+    .pad, .side-l .pad, .side-r .pad, .mag .m-pad { top: 58px; bottom: calc(36px + env(safe-area-inset-bottom)); padding-top: max(8px, calc(12cqh - 58px)); padding-bottom: 12px; overflow: clip; }
     .mag .m-pad { padding-top: max(8px, calc(11cqh - 58px)); }
     .letter .pad { padding-top: calc(45cqh - 58px); }
-    .foot, .side-l .foot, .side-r .foot, .mag .foot { right: 104px; }   /* clear of the page-turn corner */
     .fp-art .fp-key { columns: 2; }
     .pull { margin: 3cqh 0; }
     .colophon a { grid-template-columns: 1fr auto; }
@@ -996,15 +998,15 @@ function snapshot(page) {
   page.querySelectorAll('img').forEach((im, i) => { if (!(im.complete && im.naturalWidth)) copyImgs[i].style.visibility = 'hidden'; });
   const live = [...page.querySelectorAll('video, canvas')], copies = [...c.querySelectorAll('video, canvas')];
   live.forEach((el, i) => {
-    let url = '';
+    // the current frame is copied straight onto a canvas (no JPEG encode), so a turn starts without a hitch
+    let rep = null;
     try {
       const w = el.videoWidth || el.width, h = el.videoHeight || el.height;
-      if (w && h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(el, 0, 0, w, h); url = cv.toDataURL('image/jpeg', .8); }
-    } catch (e) {}
-    url = url || el.getAttribute('poster') || '';
+      if (w && h) { rep = document.createElement('canvas'); rep.width = w; rep.height = h; rep.getContext('2d').drawImage(el, 0, 0, w, h); }
+    } catch (e) { rep = null; }
+    const url = rep ? '' : el.getAttribute('poster') || '';
     const cs = getComputedStyle(el);
-    const rep = document.createElement(url ? 'img' : 'div');
-    if (url) { rep.src = url; rep.alt = ''; }
+    if (!rep) { rep = document.createElement(url ? 'img' : 'div'); if (url) { rep.src = url; rep.alt = ''; } }
     rep.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:${el.tagName === 'VIDEO' ? cs.objectFit : 'cover'};object-position:${cs.objectPosition}`;
     copies[i].replaceWith(rep);
   });
