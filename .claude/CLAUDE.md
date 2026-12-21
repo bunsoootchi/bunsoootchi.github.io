@@ -22,3 +22,4 @@ This repo is the live site at https://bunsoootchi.github.io/ (GitHub Pages, bran
 - Design: no cream or beige anywhere (plain white or a cool light tone), never the Nunito font, no colored dot before text unless it means live status, headings at line-height 110% to 130%, scroll bars show when something scrolls, smooth scrolling on.
 - Commits: author bunsoootchi (`git config user.name bunsoootchi && git config user.email bunsoootchi@gmail.com`). Never mention Claude or AI, and no Co-Authored-By or "Generated with" lines.
 - You run in the cloud with no Mac: if a step needs the Mac (its Chrome, screenshots from the Mac), say so in one line and do everything else.
+- Before you finish, add a dated line to `.claude/phone-notes.md` (create it if missing): what you changed and why, and anything left open. Commit it with your work, so the Mac chats can catch up.
