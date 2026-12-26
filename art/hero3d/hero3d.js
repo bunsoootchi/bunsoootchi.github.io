@@ -126,10 +126,10 @@ void main() {
   float th = max((texture(uBackZ, uv).r - gl_FragCoord.z) * uRange, 0.); vec3 B = texture(uBack, uv).xyz * 2. - 1.; vec2 sb = vec2(dot(B, uRight), dot(B, uUp));
   vec2 off = -(s * .20 + sb * .13) * min(th, .7) / (2. * uFrame.zw); float thin = smoothstep(0., .1, th);
   float lod = 1. + th * 3.4; vec3 bg = toLin(textureLod(uScene, uv + off, lod).rgb) * .7 + toLin(textureLod(uScene, uv + off * 1.25, lod + 1.2).rgb) * .3;
-  float path = th * 1.5; vec3 c = bg * exp(-path * vec3(4.6, .62, 7.2));                                              // green jelly: deeper where it is thicker
+  float path = th * 1.9; vec3 c = bg * exp(-path * vec3(4.6, .95, 7.2));                                              // green jelly: deeper where it is thicker
   float lit = clamp(dot(N, uSun) * .5 + .5, 0., 1.), exitL = pow(clamp(dot(B, -uSun) * .5 + .62, 0., 1.), 5.);
-  c += vec3(.05, .46, .06) * (1. - exp(-path * 3.2)) * (.10 + .30 * lit);                                              // cloudy glow inside
-  c += vec3(.38, .92, .14) * exitL * exp(-path * vec3(1.2, .2, 2.)) * .3 * thin;                                       // light gathers on the far side, away from the lamp
+  c += vec3(.03, .30, .045) * (1. - exp(-path * 3.2)) * (.10 + .30 * lit);                                              // cloudy glow inside
+  c += vec3(.38, .92, .14) * exitL * exp(-path * vec3(1.2, .35, 2.)) * .2 * thin;                                       // light gathers on the far side, away from the lamp
   const vec4 Q[9] = vec4[9](vec4(.45,-.05,.034,.3), vec4(.62,-.26,.022,.5), vec4(.72,-.12,.015,.2), vec4(.83,-.34,.028,.4), vec4(.55,-.42,.016,.6), vec4(.93,-.02,.013,.4), vec4(.70,-.46,.012,.2), vec4(.36,-.33,.014,.5), vec4(.79,.02,.02,.3));
   for (int i = 0; i < 9; i++) { vec2 d = (vRest.xy - vec2(.02, 0.) - s * .09 * Q[i].w - Q[i].xy) / Q[i].z; float l = length(d); if (l < 1.) { float e = smoothstep(.55, 1., l) * smoothstep(1., .9, l);
     c *= 1. - .45 * e * step(0., dot(d, vec2(-.5, .8))); c += vec3(.55, 1., .45) * (e * max(dot(d, vec2(.5, -.8)), 0.) * .8 + smoothstep(.3, .0, length(d - vec2(-.38, .42))) * 1.1) * step(.1, th); } }   // air bubbles
