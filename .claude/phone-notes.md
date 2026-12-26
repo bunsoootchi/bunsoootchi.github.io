@@ -12,3 +12,10 @@
 - Later the same day: clicking bunsoootchi or the slime now starts a proper fight (the user asked). Both are written frame by frame in `art/hero3d/fight.js` (how to read it is at the top of that file). Click bunsoootchi: stab, slash, he gets headbutted, jumps on the slime, and backflips home. Click the slime: it rams him, spits goo twice, he slices it, then spins in. A click during a fight queues the next one.
 - `scene.bin` was repacked so his head, arms, and legs, and the slime's eye and drops, can move on their own, and so their backs are there when they turn. No shape was changed. Only his clay body squashes in a fight, never the head, helmet, or blades.
 - Fixed: on phones the text layer `.letter .pad` covered the scene, so taps never reached the fighters. MAC: also copy the new `.letter .pad` line in the CSS and the `fight.js` line in `loadScene()` into `book/index.html`.
+- Later the same day: faster loading (the user said the site took about a minute). Before, the page stayed blank until Google Fonts answered, and up to 23 files loaded at once.
+  - Fonts are now our own trimmed copies in `art/fonts/`, so nothing on the page waits for another website. Ohaiyou's little mood labels (happy, calm, excited) used Nunito (not allowed), now Figtree.
+  - The logo has smaller copies (`logo-sticker-800.webp`, `logo-sticker-1200.webp`), phones get `still-phone.webp`, and a tiny blurry scene is inside the page itself.
+  - Pictures for the next pages wait until the first page is finished or someone turns a page (`quiet`, `nearby()`, and `rest` in the script).
+  - Loading screen: `#load`, right at the top of the body. bunsoootchi bounces on the slime. It only appears if the page takes longer than .8 seconds.
+  - MAC: all of this is in `index.html` only. The head changed too (it now closes before the big style block), so copy the whole new layout into `book/index.html` before building, and don't bring back the Google Fonts link.
+  - If the 3D scene's look changes, remake `still-phone.webp` (1240 wide) along with the other two stills. The loader's two cutouts are inside `index.html`.

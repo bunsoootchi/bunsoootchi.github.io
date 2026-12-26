@@ -21,12 +21,43 @@
 <meta name="twitter:title" content="bunsoootchi">
 <meta name="twitter:description" content="Custom apps, games, and art for Tamagotchis, mini e-readers, and other niche devices.">
 <meta name="twitter:image" content="https://bunsoootchi.github.io/og-image.jpg">
-<link rel="preload" as="image" href="./art/hero3d/still-wide.webp?v=2" media="(max-width: 760px), (max-aspect-ratio: 4/5), (min-aspect-ratio: 2.2)" fetchpriority="high">
+<link rel="preload" as="image" href="./art/hero3d/still-phone.webp" media="(max-width: 760px)" fetchpriority="high">
+<link rel="preload" as="image" href="./art/hero3d/still-wide.webp?v=2" media="(min-width: 760.1px) and (max-aspect-ratio: 4/5), (min-width: 760.1px) and (min-aspect-ratio: 2.2)" fetchpriority="high">
 <link rel="preload" as="image" href="./art/hero3d/still-tall.webp?v=2" media="(min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2)" fetchpriority="high">
 <script type="importmap">{"imports":{"three":"./art/hero3d/three/build/three.module.min.js","three/addons/":"./art/hero3d/three/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@600;700;800&family=Gochi+Hand&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+  /* the site's own copies of its fonts, trimmed to the letters it uses, so no other website can hold the page up */
+  @font-face { font-family: "Newsreader"; src: url(./art/fonts/newsreader.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+  @font-face { font-family: "Bricolage Grotesque"; src: url(./art/fonts/bricolage.woff2) format("woff2"); font-weight: 700 800; font-display: swap; }
+  @font-face { font-family: "Figtree"; src: url(./art/fonts/figtree.woff2) format("woff2"); font-weight: 600 800; font-display: swap; }
+  @font-face { font-family: "Gochi Hand"; src: url(./art/fonts/gochi.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  /* the loading screen: it comes first in the file, so it can show while the rest is still on its way. It stays blank for .8 seconds, so on most visits nobody ever sees it */
+  #load { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; background: #fff; animation: ld-give-up 0s 15s forwards; }
+  #load.bye { opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #load > * { opacity: 0; animation: ld-in .25s .8s forwards; }
+  @keyframes ld-in { to { opacity: 1; } }
+  @keyframes ld-give-up { to { visibility: hidden; } }
+  .ld-act { position: relative; width: 200px; height: 230px; }
+  .ld-act i { position: absolute; left: 50%; background: center / 100% 100% no-repeat; }
+  .ld-slime { bottom: 8px; width: 104px; height: 96px; margin-left: -52px; transform-origin: 50% 100%; animation: ld-jelly .8s infinite; }
+  .ld-hop { position: absolute; left: 0; right: 0; bottom: 74px; height: 88px; animation: ld-hop .8s infinite; }
+  .ld-buns { bottom: 0; width: 100px; height: 88px; margin-left: -52px; transform-origin: 50% 55%; animation: ld-flip 3.2s infinite; }
+  .ld-shade { bottom: 0; width: 96px; height: 12px; margin-left: -48px; border-radius: 50%; background: #DDE6EE !important; animation: ld-shade .8s infinite; }
+  @keyframes ld-jelly { 0%, 100% { transform: scale(1.28, .62); } 22% { transform: scale(.88, 1.14); } 42% { transform: scale(1.06, .95); } 60%, 84% { transform: none; } }
+  @keyframes ld-hop { 0%, 100% { transform: translateY(33px); animation-timing-function: cubic-bezier(.2, .75, .45, 1); } 50% { transform: translateY(-54px); animation-timing-function: cubic-bezier(.55, 0, .8, .25); } }
+  @keyframes ld-flip { 0%, 52% { transform: rotate(0); } 73%, 100% { transform: rotate(-360deg); } }
+  @keyframes ld-shade { 0%, 100% { transform: scaleX(1.25); } 40%, 80% { transform: scaleX(.95); } }
+  .ld-say { display: grid; margin: 14px 0 0; font: 400 22px/1.3 "Gochi Hand", ui-rounded, system-ui, sans-serif; color: #2F7D46; text-align: center; }
+  .ld-say span { grid-area: 1 / 1; opacity: 0; animation: ld-say 7.2s infinite; } .ld-say span:nth-child(2) { animation-delay: 2.4s; } .ld-say span:nth-child(3) { animation-delay: 4.8s; }
+  @keyframes ld-say { 0%, 33% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ld-act *, .ld-say span { animation: none; } .ld-say span:first-child { opacity: 1; } }
+  .ld-act .ld-slime { background-image: url(data:image/webp;base64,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); }
+  .ld-act .ld-buns { background-image: url(data:image/webp;base64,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); }
+</style>
+<noscript><style>#load { display: none; }</style></noscript>
+</head>
+<body>
+<div id="load" role="status" aria-label="Loading"><div class="ld-act" aria-hidden="true"><i class="ld-shade"></i><i class="ld-slime"></i><div class="ld-hop"><i class="ld-buns"></i></div></div><p class="ld-say" aria-hidden="true"><span>Waking up the slime</span><span>Polishing the helmet</span><span>One more bounce</span></p></div>
 <style>
   :root {
     --ink: #15172A; --muted: #50566E; --rule: #DADDE5; --paper: #FFFFFF; --mist: #EEF2F7;
@@ -145,15 +176,16 @@
   /* a still picture of the 3D scene shows right away, in exactly the same place; the live scene fades in over it when it is ready */
   .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; background: linear-gradient(#3BB4F2 50%, #EFA680 50%); }
   .scene-still { --u: max(100cqw / 7.6, min(100cqw / 3.4, 100cqh / 3)); position: absolute; left: 50%; top: 50%; width: calc(6.2 * var(--u)); height: calc(3.6 * var(--u)); transform: translate(-50%, -50%);
-    background: url(./art/hero3d/still-wide.webp?v=2) center / 100% 100%; }
-  @media (min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2) { .scene-still { width: calc(3.44 * var(--u)); height: calc(5.5 * var(--u)); background-image: url(./art/hero3d/still-tall.webp?v=2); } }
+    background: url(./art/hero3d/still-wide.webp?v=2) center / 100% 100%, url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAQBgCdASooABcAPwFyrVKrJqOiqrgKAWAgCWwAgm9MAHOFSR97xDRObtXH79mY5vmUNUIKw5Vr+AAA/loSZeP7MMPUJUrnSe78z7X2KxkJO/Z1NZP/0EFKnUlhgJPDs01qs4YKtYAD5YTh/F1uOoyG5TDdH3DfZJ2Z/oG0sUyqVbTKQMiSsl3n9k/G2Rlf7pIoTwA5oEvS//xr9gJlSb4Qy68usfTY6BinKvNFJLApvNYNzF3zIP3At4jyuD+gAAA=) center / 100% 100%; }   /* the second picture is a tiny blurry one inside this file: it shows while the sharp one is on its way */
+  @media (max-width: 760px) { .scene-still { background-image: url(./art/hero3d/still-phone.webp), url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAQBgCdASooABcAPwFyrVKrJqOiqrgKAWAgCWwAgm9MAHOFSR97xDRObtXH79mY5vmUNUIKw5Vr+AAA/loSZeP7MMPUJUrnSe78z7X2KxkJO/Z1NZP/0EFKnUlhgJPDs01qs4YKtYAD5YTh/F1uOoyG5TDdH3DfZJ2Z/oG0sUyqVbTKQMiSsl3n9k/G2Rlf7pIoTwA5oEvS//xr9gJlSb4Qy68usfTY6BinKvNFJLApvNYNzF3zIP3At4jyuD+gAAA=); } }
+  @media (min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2) { .scene-still { width: calc(3.44 * var(--u)); height: calc(5.5 * var(--u)); background-image: url(./art/hero3d/still-tall.webp?v=2), url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAABQBgCdASoaACoAPvlmq06qpaQiNVgIAVAfCWwAuzOOg7ASLYHVtpHLT9LHTKkfN0MH30ckF5obbo2AAAD3BCX9kx3W1auswon5RmQn/yCaOx4KT7jYdK2j+R71XVNxf8JSlaLbStrf8g5J5xOCBrHaCl5b6y6sk1eTn2eaEW0ExQBbOryInsHfM9uAni5RBQfRg8QNLY9eXxrPlmHgJ8X31nxrR4MU667c6JmiqQv3KvJR5UNrFJ37Pc38nLHdjzgUTEe0jV0/IAAA); } }
   .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
   .scene.ready canvas { opacity: 1; }
   .letter .pad { justify-content: center; }
   .letter .pad { pointer-events: none; } .letter .pad > * { pointer-events: auto; }   /* on phones this layer lies over the 3D scene: let taps through to the fighters */
   .scene-top { display: none; }
   .letter .hi { font: 400 clamp(24px, 4.6cqw, 40px)/1 "Gochi Hand", cursive; color: var(--green); }
-  .letter h1 img { width: min(100%, 74cqw); margin: 1.4cqh 0 4.4cqh -1.6cqw; }
+  .letter h1 img { width: min(100%, 74cqw); height: auto; margin: 1.4cqh 0 4.4cqh -1.6cqw; }
   .letter .dek { max-width: 30ch; }
   .letter .rule { margin: 4.2cqh 0; width: 22cqw; height: 3px; background: var(--ink); }
   .letter .body { max-width: 36ch; }
@@ -228,7 +260,7 @@
   .oh-peek { z-index: -1; width: 54%; right: -30%; top: -9%; rotate: 16deg; }
   .oh-spark { z-index: 2; width: 17%; right: -30%; top: 22%; rotate: 8deg; }
   .oh-chip { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px 6px 10px; border-radius: 999px; white-space: nowrap;
-    font: 800 clamp(13px, 2.1cqw, 17px)/1 "Nunito", system-ui, sans-serif; color: #2F4A45; pointer-events: none; }
+    font: 800 clamp(13px, 2.1cqw, 17px)/1 var(--ui); color: #2F4A45; pointer-events: none; }
   .oh-chip svg { width: 1.3em; height: .8em; flex: none; }
   .oh-chip.happy { background: #FCEAA6; left: -56%; top: 40%; rotate: -9deg; }
   .oh-chip.calm { background: #C3E9DC; right: -52%; top: 46%; rotate: 7deg; }
@@ -532,8 +564,6 @@
     .contents-a h2 { font-size: clamp(40px, min(13cqw, 11cqh), 96px); }
   }
 </style>
-</head>
-<body>
 <a class="skip" href="#book">Skip to the magazine</a>
 
 <nav class="ribbons" aria-label="Bookmarks">
@@ -560,7 +590,7 @@
     <div class="scene-top" aria-hidden="true"></div>
     <div class="pad">
       <p class="hi">Hi, I'm</p>
-      <h1><img src="book/img/logo-sticker.webp" alt="bunsoootchi"></h1>
+      <h1><img src="book/img/logo-sticker-1200.webp" srcset="book/img/logo-sticker-800.webp 800w, book/img/logo-sticker-1200.webp 1200w" sizes="(max-width: 760px) 62vw, (max-aspect-ratio: 4/5) 62vw, 37vw" width="1420" height="532" fetchpriority="high" alt="bunsoootchi"></h1>
       <p class="dek">I make art, apps, and custom software for different devices, even for Tamagotchis and mini eReaders.</p>
       <div class="rule"></div>
       <p class="body">Everything here is a solo project, so if something looks cute, thank you! If something breaks, please give me a minute.</p>
@@ -862,6 +892,11 @@
   </section>
 </template>
 
+<!-- asked for here, near the end, so they never slow down the page itself -->
+<link rel="preload" as="font" type="font/woff2" href="./art/fonts/newsreader.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./art/fonts/figtree.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./art/fonts/gochi.woff2" crossorigin>
+<link rel="preload" as="image" href="./book/img/logo-sticker-1200.webp" imagesrcset="./book/img/logo-sticker-800.webp 800w, ./book/img/logo-sticker-1200.webp 1200w" imagesizes="(max-width: 760px) 62vw, (max-aspect-ratio: 4/5) 62vw, 37vw">
 <script type="module">
 /* ---------- pages ---------- */
 const book = document.getElementById('book');
@@ -881,6 +916,7 @@ const single = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = single.matches ? 'one' : 'two';
 let cur = 0;      // two pages: spread; one page: page
+let quiet = false;     // nothing important is downloading any more
 let started = false;   // the first page is up
 let C = null;     // the page that is curling right now
 
@@ -968,7 +1004,7 @@ function settle() {
   markRibbons(cur);
   history.replaceState(null, '', '#' + ids[spreadOf(cur)]);
   warm(cur, cur); playVisible(); if (started) loadScene();
-  idle(() => warm(cur - 1, cur + 2));
+  if (started) quiet = true; nearby();
 }
 // the bookmark for a page: its tab drops and turns blue (right away on a click, before the page has turned)
 function markRibbons(pos) {
@@ -984,6 +1020,8 @@ function warm(from, to) {
         if (!(i.complete && i.naturalWidth)) { i.classList.add('wait'); i.addEventListener('load', () => i.classList.remove('wait'), {once: true}); } });
       pg.querySelectorAll('video[data-poster]').forEach(v => { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); }); });
 }
+// the pages next door wait until the first page has everything it needs, or until someone turns a page
+function nearby() { idle(() => { if (quiet) warm(cur - 1, cur + 2); }); }
 const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
 function playVisible() {
   const moving = C && C.kind !== 'peel';
@@ -1445,12 +1483,17 @@ startAt(ids.indexOf(location.hash.slice(1)));
 // the live 3D scene: its small files download together, and only once the first page is open or next in line
 let sceneAsked = false;
 function loadScene() {
-  if (sceneAsked || spreadOf(cur) > 1) return; sceneAsked = true;
+  const rest = () => { quiet = true; nearby(); };
+  if (sceneAsked) return; if (spreadOf(cur) > 1) { rest(); return; } sceneAsked = true; setTimeout(rest, 12000);
   const model = fetch('./art/hero3d/scene.bin?v=2', {priority: 'low'});
   import('./art/hero3d/fight.js?v=1').catch(() => {});   // asked for now so it arrives side by side with the next file, which uses it
-  import('./art/hero3d/hero3d.js?v=37').then(({startHero}) => startHero(sceneBox, {model})).catch(() => {});   // if anything fails, the still picture stays
+  import('./art/hero3d/hero3d.js?v=37').then(({startHero}) => startHero(sceneBox, {model})).catch(() => {}).then(rest);   // if anything fails, the still picture stays
 }
 loadScene(); started = true;
+</script>
+<script type="module">
+// the page is up: put the loading screen away (at once if it never showed, softly if it did). Its own script, so it runs even if something above breaks
+const l = document.getElementById('load'); if (performance.now() < 800) l.remove(); else { l.classList.add('bye'); setTimeout(() => l.remove(), 300); }
 </script>
 </body>
 </html>
