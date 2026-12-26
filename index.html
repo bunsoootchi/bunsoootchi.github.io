@@ -181,6 +181,22 @@
   @media (min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2) { .scene-still { width: calc(3.44 * var(--u)); height: calc(5.5 * var(--u)); background-image: url(./art/hero3d/still-tall.webp?v=2), url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAABQBgCdASoaACoAPvlmq06qpaQiNVgIAVAfCWwAuzOOg7ASLYHVtpHLT9LHTKkfN0MH30ckF5obbo2AAAD3BCX9kx3W1auswon5RmQn/yCaOx4KT7jYdK2j+R71XVNxf8JSlaLbStrf8g5J5xOCBrHaCl5b6y6sk1eTn2eaEW0ExQBbOryInsHfM9uAni5RBQfRg8QNLY9eXxrPlmHgJ8X31nxrR4MU667c6JmiqQv3KvJR5UNrFJ37Pc38nLHdjzgUTEe0jV0/IAAA); } }
   .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
   .scene.ready canvas { opacity: 1; }
+  /* the attack button, lower right in the scene. It comes in with the moving scene, so it always works when it is there */
+  @property --cd { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
+  .attack { --s: clamp(52px, 17cqh, 70px); position: absolute; z-index: 2; right: clamp(14px, 3.4cqw, 30px); bottom: clamp(14px, 3.6cqh, 32px); width: var(--s); height: var(--s); padding: 0; border: 3px solid #fff; border-radius: 50%; cursor: pointer; color: #fff;
+    background: radial-gradient(circle at 50% 28%, #5B78EE, #3049B8 68%); box-shadow: inset 0 -4px 0 rgba(13, 20, 60, .28), 0 5px 0 #1F2A5C, 0 9px 14px rgba(94, 38, 24, .34); -webkit-tap-highlight-color: transparent; visibility: hidden; transition: transform .12s, box-shadow .12s; }
+  .scene.ready .attack { visibility: visible; }
+  .attack svg { position: absolute; inset: 14%; width: 72%; height: 72%; overflow: visible; transition: opacity .2s; }
+  .attack:hover { transform: translateY(-1px); }
+  .attack:active, .attack.busy { transform: translateY(4px); box-shadow: inset 0 -2px 0 rgba(13, 20, 60, .28), 0 1px 0 #1F2A5C, 0 3px 6px rgba(94, 38, 24, .3); }
+  .attack:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .attack.hello { animation: at-hello .7s .5s both; }
+  .attack.busy { cursor: default; } .attack.busy svg { opacity: .55; }
+  .attack::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: conic-gradient(transparent var(--cd), rgba(13, 18, 48, .58) 0); }   /* the cooldown: a shade that sweeps away like a clock */
+  .attack.busy::after { opacity: 1; animation: at-cool var(--t, 5s) linear both; }
+  .attack.copy::after { animation: none; }
+  @keyframes at-cool { from { --cd: 0deg; } to { --cd: 360deg; } }
+  @keyframes at-hello { 0% { transform: scale(0); } 55% { transform: scale(1.16, 1.1); } 75% { transform: scale(.94, .97) translateY(2px); } 100% { transform: none; } }
   .letter .pad { justify-content: center; }
   .letter .pad { pointer-events: none; } .letter .pad > * { pointer-events: auto; }   /* on phones this layer lies over the 3D scene: let taps through to the fighters */
   .scene-top { display: none; }
@@ -587,7 +603,7 @@
   </section>
   <!-- 2: the letter -->
   <section class="page letter" aria-label="Who I am">
-    <div class="scene-top" aria-hidden="true"></div>
+    <div class="scene-top"></div>
     <div class="pad">
       <p class="hi">Hi, I'm</p>
       <h1><img src="book/img/logo-sticker-1200.webp" srcset="book/img/logo-sticker-800.webp 800w, book/img/logo-sticker-1200.webp 1200w" sizes="(max-width: 760px) 62vw, (max-aspect-ratio: 4/5) 62vw, 37vw" width="1420" height="532" fetchpriority="high" alt="bunsoootchi"></h1>
@@ -920,7 +936,7 @@ let quiet = false;     // nothing important is downloading any more
 let started = false;   // the first page is up
 let C = null;     // the page that is curling right now
 
-const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.setAttribute('aria-hidden', 'true'); sceneBox.innerHTML = '<div class="scene-still"></div>';
+const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.innerHTML = '<div class="scene-still" aria-hidden="true"></div>';
 // one page at a time: the 3D scene sits on top of the intro, so the first page is never only the scene
 // one page at a time: spreads whose words sit on the left show their main picture first
 const VISUAL_FIRST = [3, 5, 7, 9];
@@ -1058,6 +1074,7 @@ function snapshot(page) {
     copies[i].replaceWith(rep);
   });
   c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  c.querySelectorAll('.attack').forEach((b, i) => { const cs = getComputedStyle(page.querySelectorAll('.attack')[i], '::after'); b.classList.remove('hello'); b.classList.add('copy'); b.style.setProperty('--cd', cs.getPropertyValue('--cd')); });   // the attack button's copy holds still on a turning page
   c.inert = true; c.style.clipPath = '';
   return c;
 }
@@ -1487,7 +1504,18 @@ function loadScene() {
   if (sceneAsked) return; if (spreadOf(cur) > 1) { rest(); return; } sceneAsked = true; setTimeout(rest, 12000);
   const model = fetch('./art/hero3d/scene.bin?v=2', {priority: 'low'});
   import('./art/hero3d/fight.js?v=1').catch(() => {});   // asked for now so it arrives side by side with the next file, which uses it
-  import('./art/hero3d/hero3d.js?v=37').then(({startHero}) => startHero(sceneBox, {model})).catch(() => {}).then(rest);   // if anything fails, the still picture stays
+  import('./art/hero3d/hero3d.js?v=38').then(({startHero}) => startHero(sceneBox, {model})).then(addAttack).catch(() => {}).then(rest);   // if anything fails, the still picture stays
+}
+// the attack button: each press plays the other fight. While one is on, it dims and counts down
+function addAttack(hero) {
+  if (!hero) return;   // no moving scene here, so nothing to fight
+  const b = document.createElement('button'), moves = ['buns', 'slime']; b.type = 'button'; b.className = 'attack hello'; b.setAttribute('aria-label', 'Attack');
+  const blade = t => `<g transform="rotate(${t} 24 25)"><path d="M24 36v9" stroke="#1F2A5C" stroke-width="7" stroke-linecap="round"/><path d="M24 36v9" stroke="#E0AE48" stroke-width="3.8" stroke-linecap="round"/><path d="M24 0l4.8 35H24z" fill="#B9C6DC"/><path d="M24 0l-4.8 35H24z" fill="#fff"/><path d="M24 0l4.8 35h-9.6z" fill="none" stroke="#1F2A5C" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+  b.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${blade(42)}${blade(-42)}</svg>`;
+  b.addEventListener('animationend', e => { if (e.animationName === 'at-hello') b.classList.remove('hello'); });
+  b.addEventListener('click', e => { e.stopPropagation(); if (b.classList.contains('busy')) return; hero.attack(moves[0]); moves.reverse(); });
+  sceneBox.addEventListener('fight', e => { b.classList.remove('busy'); b.setAttribute('aria-disabled', String(!!e.detail)); if (e.detail) { b.style.setProperty('--t', e.detail + 's'); void b.offsetWidth; b.classList.add('busy'); } });
+  sceneBox.append(b);
 }
 loadScene(); started = true;
 </script>

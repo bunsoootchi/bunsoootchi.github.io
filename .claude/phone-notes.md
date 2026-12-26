@@ -19,3 +19,8 @@
   - Loading screen: `#load`, right at the top of the body. bunsoootchi bounces on the slime. It only appears if the page takes longer than .8 seconds.
   - MAC: all of this is in `index.html` only. The head changed too (it now closes before the big style block), so copy the whole new layout into `book/index.html` before building, and don't bring back the Google Fonts link.
   - If the 3D scene's look changes, remake `still-phone.webp` (1240 wide) along with the other two stills. The loader's two cutouts are inside `index.html`.
+- Later the same day, NOT published yet (the user wants to see it first): a round attack button in the lower right of the 3D scene, because nothing told people they can click the fighters. It alternates the two fights and shows a cooldown until the fight ends. Clicking bunsoootchi or the slime still works.
+  - `index.html`: the `.attack` styles, `addAttack()`, one line in `snapshot()` so the button's copy holds still on a turning page, and `aria-hidden` moved from the scene to its still picture so screen readers can reach the button.
+  - `art/hero3d/hero3d.js` (now `?v=38`): `startHero` returns `{attack}`, and the scene box sends a `fight` event with the fight's length in seconds, or 0 when it ends.
+  - With reduced motion on, there is no moving scene, so there is no button.
+  - MAC: copy these `index.html` edits into `book/index.html` too.

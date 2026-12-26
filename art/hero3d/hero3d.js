@@ -319,9 +319,11 @@ export async function startHero(box, {model, view: fixedView} = {}) {
   const rnd = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
   const about = (pv, axis, ang, mv = [0, 0, 0]) => { const c = Math.cos(ang), s = Math.sin(ang), [x, y, z] = axis, k = 1 - c, m = [x * x * k + c, y * x * k + z * s, z * x * k - y * s, 0, x * y * k - z * s, y * y * k + c, z * y * k + x * s, 0, x * z * k + y * s, y * z * k - x * s, z * z * k + c, 0, 0, 0, 0, 1]; for (let r = 0; r < 3; r++) m[12 + r] = pv[r] + mv[r] - (m[r] * pv[0] + m[4 + r] * pv[1] + m[8 + r] * pv[2]); return new Float32Array(m); };   // turn around an axis through a joint
   const UP = [0, 1, 0], OUT = [0, 0, 1];
+  const tell = () => box.dispatchEvent(new CustomEvent('fight', {detail: act.fight ? FIGHTS[act.fight.who].len / FPS : 0}));   // the attack button listens: how many seconds this fight takes, or 0 when it is over
+  const attack = who => { if (act.fight) act.next = who; else { act.fight = {who, n: pose.n + 1}; tell(); } };   // during a fight, the next one waits its turn
   function setPose(n) {
     const t = n / FPS, wave = (p, o = 0) => Math.sin(t * Math.PI * 2 / p + o), hand = still ? 0 : 1; pose.n = n; pose.boil = still ? 0 : Math.floor(n / 2) % 5; pose.flick = still ? 1 : 1 + rnd(n, 9) * .004;
-    if (act.fight && n - act.fight.n >= FIGHTS[act.fight.who].len) { act.fight = act.next && {who: act.next, n}; act.next = null; }
+    if (act.fight && n - act.fight.n >= FIGHTS[act.fight.who].len) { act.fight = act.next && {who: act.next, n}; act.next = null; tell(); }
     const F = act.fight && FIGHTS[act.fight.who], f = F ? n - act.fight.n : 0, B = F ? F.buns : {}, S = F ? F.slime : {}; pose.shake = F ? shake(F.shake, f) : 0;
     act.lookNow += ((F ? 0 : act.look) - act.lookNow) * .38; for (let k = 0; k < 2; k++) act.fleeNow[k] += ((F ? 0 : act.flee[k]) - act.fleeNow[k]) * .42;
     // bunsoootchi: a slow breath, and whatever the fight asks for. Only his clay body squashes; his head, helmet, arms, and blades ride along unchanged
@@ -351,7 +353,7 @@ export async function startHero(box, {model, view: fixedView} = {}) {
       const dx = (p[0] - sb.c[0]) / cam.half, dy = (p[1] - sb.c[1]) / cam.hh, d = Math.hypot(dx, dy), k = d < .35 ? (.35 - d) / .35 : 0; act.flee = [Math.min(0, -Math.sign(dx || 1) * .18 * k), -Math.sign(dy || 1) * .1 * k];   // the slime backs away, never into the tree
     });
     box.addEventListener('pointerleave', () => { act.look = 0; act.flee = [0, 0]; lean.x = lean.y = 0; });
-    box.addEventListener('click', e => { const w = who(at(e.clientX, e.clientY)); if (w && act.fight) act.next = w; else if (w) act.fight = {who: w, n: pose.n + 1}; askTilt(); });
+    box.addEventListener('click', e => { const w = who(at(e.clientX, e.clientY)); if (w) attack(w); askTilt(); });
   }
   // phones: tilting the phone leans the view (iPhones ask for permission on the first tap)
   const onTilt = e => { if (e.gamma == null) return; lean.x = clamp(e.gamma / 25, -1, 1); lean.y = clamp(((e.beta || 45) - 45) / 25, -1, 1); };
@@ -376,4 +378,5 @@ export async function startHero(box, {model, view: fixedView} = {}) {
   new ResizeObserver(again).observe(box);
   new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) loop(); }).observe(box);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
+  return still ? null : {attack};
 }
