@@ -3,6 +3,9 @@
 // Steel, gold, glass, and slime are real materials: they reflect the studio, bend light, and tint it.
 // scene.bin is made from scene.glb by build/ (clean, shade, pack). A still picture (still-*.webp) shows until this is ready.
 
+// The two fights are written out frame by frame in fight.js.
+import {FIGHTS, track, hop, wobble, shake, goo} from './fight.js?v=1';
+
 /* ---------- colours: change the look here ---------- */
 const CLAY = {               // lit, shade, surface marks, shine, mark size
   skin:    ['#FFE4CB', '#D09C82', .22, .14, 1.5, {glow: '#FF8A6A'}],
@@ -66,13 +69,15 @@ vec3 eye(vec3 p) { return normalize(uCam * 7. + vec3(uFrame.xy, 0.) - p); }     
 vec3 toLin(vec3 c) { return c * c * (c * .305306 + .682171) + c * .012523; }
 vec3 toScreen(vec3 c) { c = max(c, 0.); c = mix(c, .88 + (1. - exp(-(c - .88) * 4.)) * .12, step(.88, c)); return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
 `;
+const TURNED = `vec3 turned(vec3 n) { vec3 a = uModel[0].xyz, b = uModel[1].xyz, c = uModel[2].xyz; return cross(b, c) * n.x + cross(c, a) * n.y + cross(a, b) * n.z; }`;   // which way a surface faces, even when it is squashed
 const VS = `
 layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNor;
 uniform mat4 uModel, uView; uniform float uBoil;
+${TURNED}
 out vec3 vRest, vP, vN, vRN; out float vAo;
 void main() {
   vec3 p = aPos;
-  vRest = aPos; vRN = aNor.xyz; vAo = aNor.w; vec4 q = uModel * vec4(p, 1.); vP = q.xyz; vN = mat3(uModel) * aNor.xyz; gl_Position = uView * q;
+  vRest = aPos; vRN = aNor.xyz; vAo = aNor.w; vec4 q = uModel * vec4(p, 1.); vP = q.xyz; vN = turned(aNor.xyz); gl_Position = uView * q;
 }`;
 const CLAY_FS = STUDIO + `
 in vec3 vRest, vP, vN, vRN; in float vAo; out vec4 o;
@@ -114,7 +119,7 @@ void main() {
   }
   o = vec4(toScreen(c), 1.);
 }`;
-const FLAT_VS = `layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNor; uniform mat4 uModel, uView; uniform float uBoil; out vec3 vN; void main() { vN = mat3(uModel) * aNor.xyz; gl_Position = uView * uModel * vec4(aPos, 1.); }`;
+const FLAT_VS = `layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNor; uniform mat4 uModel, uView; uniform float uBoil; out vec3 vN; ${TURNED} void main() { vN = turned(aNor.xyz); gl_Position = uView * uModel * vec4(aPos, 1.); }`;
 const DEPTH_FS = `in vec3 vN; out vec4 o; void main() { o = vec4(1.); }`;
 const BACK_FS = `in vec3 vN; out vec4 o; void main() { o = vec4(normalize(vN) * .5 + .5, 1.); }`;
 // slime: light bends through it, the thick parts drink the red and blue, and the wet skin mirrors the studio
@@ -190,7 +195,7 @@ async function unpack(res) {
         used.add(k); used.add(key(a, w)); used.add(key(w, b)); I[t++] = b; I[t++] = a; I[t++] = w; q.push(a, w, b, w, b, a); }
     }
     for (let i = v0 * 3; i < v * 3; i++) P[i] = Q[i] / den;
-    chunks.push({g, m: MATS[m], at: t0, n: nt * 3, v0, v1: v}); if (c % 6 === 5) await new Promise(r => setTimeout(r));    // let the page breathe
+    chunks.push({g: g & 255, b: g >> 8, m: MATS[m], at: t0, n: nt * 3, v0, v1: v}); if (c % 6 === 5) await new Promise(r => setTimeout(r));    // let the page breathe
   }
   const N = new Float32Array(nv * 3), nor = new Int8Array(nv * 4);
   for (let i = 0; i < I.length; i += 3) { const p = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], e = (a, b) => [P[p[b]] - P[p[a]], P[p[b] + 1] - P[p[a] + 1], P[p[b] + 2] - P[p[a] + 2]], a = e(0, 1), c = e(0, 2), n = norm([a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]]);
@@ -214,14 +219,19 @@ export async function startHero(box, {model, view: fixedView} = {}) {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', {alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'default'});   // the drawing is kept, so a turning page can copy it
   if (!gl || !window.DecompressionStream) return;                      // very old browser: the still picture stays
-  const data = await unpack(await (model || fetch(new URL('./scene.bin?v=1', import.meta.url))));
+  const data = await unpack(await (model || fetch(new URL('./scene.bin?v=2', import.meta.url))));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!fixedView;
 
   // pivots: bunsoootchi stands on his feet, the slime floats around its middle, the grass bends from the ground
   const bounds = f => { const a = [9, 9, 9], b = [-9, -9, -9]; data.chunks.filter(f).forEach(c => { for (let i = c.v0; i < c.v1; i++) for (let k = 0; k < 3; k++) { const x = data.P[3 * i + k]; a[k] = Math.min(a[k], x); b[k] = Math.max(b[k], x); } }); return {a, b, c: a.map((x, k) => (x + b[k]) / 2)}; };
   const bb = bounds(c => c.g === BUNS || c.g === DOME), sb = bounds(c => c.g === SLIME), feet = [bb.c[0], bb.a[1], bb.c[2]];
   const tufts = [...new Set(data.chunks.filter(c => c.g >= TUFT).map(c => c.g))].map(g => { const t = bounds(c => c.g === g); return {g, p: [t.c[0], t.a[1], t.c[2]]}; });
-  const model4 = new Map();
+  // joints: shoulders, neck, and hips. An arm lifts along the line of its own blade
+  const JOINTS = {1: [-.62, -.64, .02], 2: [-.7, -.67, .07], 3: [-.6, -.68, -.045], 4: [-.68, -.77, .07], 5: [-.575, -.77, -.02]}, MIDDLE = [-.62, -.46, .02];
+  const armUp = [2, 3].map(b => { const t = bounds(c => c.g === BUNS && c.b === b && c.m === 'blade').c, d = norm([t[0] - JOINTS[b][0], 0, t[2] - JOINTS[b][2]]); return [-d[2], 0, d[0]]; });
+  const eye = bounds(c => c.g === SLIME && c.b === 1).c, drops = [3, 4, 5, 6].map(b => ({b, c: bounds(c => c.g === SLIME && c.b === b).c}));
+  const model4 = new Map(), keyOf = c => c.g < 2 || c.g === DOME ? (c.g === SLIME ? 'S' : 'B') + c.b : c.g;     // every joint has its own place
+  data.chunks.forEach(c => { c.k = keyOf(c); }); let extra = [];                                             // flying goo: copies of the slime's own drops
 
   /* ---------- graphics card set-up ---------- */
   const G = {};
@@ -265,11 +275,12 @@ export async function startHero(box, {model, view: fixedView} = {}) {
   const base = {uSun: sun, uSkyA: lin(SKY[0]), uSkyB: lin(SKY[1]), uSkyC: lin(SKY[2]), uHazeC: lin(HAZE), uShadow: sunView, uSpan: [2 * sW, 2 * sH, sD]};
 
   /* ---------- drawing ---------- */
+  const act = {fight: null, next: null, look: 0, lookNow: 0, flee: [0, 0], fleeNow: [0, 0]}, pose = {n: -1, boil: 0, flick: 1, shake: 0};
   const NEAR = 4, FAR_Z = 30; let W = 1, H = 1, cam = null, camKey = '', farKey = '';
   const lean = {x: 0, y: 0, nx: 0, ny: 0};                             // mouse or phone tilt, -1..1
   function frame() {
     const a = W / H; let h = fixedView ? fixedView.h : Math.min(Math.max(SHOT.h, SHOT.minW / a), 2 * EDGE / a); const half = h * a / 2, yaw = lean.nx * 4 * Math.PI / 180;
-    const x = clamp(SHOT.x + lean.nx * .04 * h, Math.min(0, -EDGE + half), Math.max(0, EDGE - half)), y = SHOT.y - lean.ny * .03 * h, r = yaw + TURN;
+    const x = clamp(SHOT.x + lean.nx * .04 * h, Math.min(0, -EDGE + half), Math.max(0, EDGE - half)), y = SHOT.y - lean.ny * .03 * h + pose.shake, r = yaw + TURN;
     const B = [Math.sin(r) * Math.cos(TILT), Math.sin(TILT), Math.cos(r) * Math.cos(TILT)], R = [Math.cos(r), 0, -Math.sin(r)], U = cross(B, R), at = [x + CAM_Z * Math.sin(yaw), y + CAM_Z * Math.tan(TILT), CAM_Z * Math.cos(yaw)];
     cam = {view: ortho(R, U, B, at, half, h / 2, NEAR, FAR_Z), u: {uCam: B, uRight: R, uUp: U, uFrame: [x, y, half, h / 2]}, x, y, half, hh: h / 2, R, U}; camKey = [x, y, r, h, W, H].map(v => v.toFixed(5)).join();
   }
@@ -278,7 +289,7 @@ export async function startHero(box, {model, view: fixedView} = {}) {
     canvas.width = w; canvas.height = h; [G.ms, G.scene, G.end, G.back, G.farA, G.farB].forEach(drop); const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), h2 = x => Math.max(1, x >> 1);
     G.ms = target(w, h, {msaa: n, depth: true}); G.scene = target(w, h, {mips: true}); G.end = target(w, h); G.back = target(w, h, {depthTex: true}); G.farA = target(h2(w), h2(h), {depth: true}); G.farB = target(h2(w), h2(h)); farKey = '';
   }
-  const draw = (name, u, pick, each) => { const p = G.p[name]; gl.useProgram(p); gl.bindVertexArray(G.vao); set(p, {...base, ...cam.u, uBoil: 0, ...u}); for (const c of data.chunks) if (pick(c)) { set(p, {uModel: model4.get(c.g) || ONE}); if (each) set(p, each(c)); gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_SHORT, c.at * 2); } };
+  const draw = (name, u, pick, each) => { const p = G.p[name]; gl.useProgram(p); gl.bindVertexArray(G.vao); set(p, {...base, ...cam.u, uBoil: 0, ...u}); for (const c of data.chunks) if (pick(c)) { if (each) set(p, each(c)); const go = m => { set(p, {uModel: m}); gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_SHORT, c.at * 2); }; go(model4.get(c.k) || ONE); if (c.g === SLIME) for (const x of extra) if (x.k === c.k) go(x.m); } };
   const boilOf = c => c.g === BUNS || c.g === SLIME ? pose.boil : 0;
   const clayOf = c => ({...look[c.m], uBoil: boilOf(c), uGround: c.g === SET || c.g >= TUFT ? 1 : 0});
   function shadows() { into(G.shadow); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.colorMask(false, false, false, false); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); draw('depth', {uView: sunView}, c => c.g !== FAR && c.g !== DOME); gl.colorMask(true, true, true, true); }
@@ -291,29 +302,41 @@ export async function startHero(box, {model, view: fixedView} = {}) {
   function render(newPose) {
     if (gl.isContextLost()) return; sizes(); if (newPose) shadows(); backdrop();
     pass(G.ms, 'copy', {}, G.farA.t); into(G.ms); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT); units();
-    const ball = (m, p) => [0, 1, 2].map(k => m[k] * p[0] + m[4 + k] * p[1] + m[8 + k] * p[2] + m[12 + k]), m0 = model4.get(BUNS) || ONE, m1 = model4.get(SLIME) || ONE;
+    const ball = (m, p) => [0, 1, 2].map(k => m[k] * p[0] + m[4 + k] * p[1] + m[8 + k] * p[2] + m[12 + k]), m0 = model4.get('B0') || ONE, m1 = model4.get('S0') || ONE;
     gl.disable(gl.CULL_FACE); draw('clay', {uView: cam.view, uMarks: 1, uDepth: 2, uDepthC: 3}, c => c.g !== FAR && c.m !== 'slime' && c.g !== DOME, clayOf2(new Float32Array([...ball(m0, [-.64, -.66, .02]), .2, ...ball(m1, sb.c), .3])));
     // the slime needs to know how thick it is: note where its far side ends
     into(G.back); gl.clearDepth(0); gl.clearColor(.5, .5, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.depthFunc(gl.GREATER); gl.disable(gl.CULL_FACE); draw('back', {uView: cam.view}, c => c.m === 'slime'); gl.depthFunc(gl.LESS); gl.clearDepth(1);
     resolve(G.scene); bind(0, G.scene.t); gl.generateMipmap(gl.TEXTURE_2D);
     into(G.ms); gl.enable(gl.CULL_FACE); bind(1, G.back.t); bind(2, G.back.z, G.near); const px = [1 / G.ms.w, 1 / G.ms.h];
     draw('slime', {uView: cam.view, uScene: 0, uBack: 1, uBackZ: 2, uPx: px, uRange: FAR_Z - NEAR}, c => c.m === 'slime', c => ({uBoil: pose.n * .35}));
-    model4.set(DOME, m0); draw('glass', {uView: cam.view, uScene: 0, uPx: px}, c => c.g === DOME);
+    if (act.fight) { resolve(G.scene); into(G.ms); }                    // so the helmet also shows slime that is behind it
+    draw('glass', {uView: cam.view, uScene: 0, uPx: px}, c => c.g === DOME);
     resolve(G.end); pass(null, 'last', {uFlick: pose.flick}, G.end.t);
   }
   const clayOf2 = balls => c => ({...clayOf(c), uBall: balls});
 
   /* ---------- stop-motion: every pose is set by hand, twelve a second ---------- */
-  const act = {jab: -9, squish: -9, look: 0, lookNow: 0, flee: [0, 0], fleeNow: [0, 0]}, pose = {n: -1, boil: 0, flick: 1};
   const rnd = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
-  const pulse = (t, start, len) => { const u = (t - start) / len; return u < 0 || u > 1 ? 0 : Math.sin(u * Math.PI); };
+  const about = (pv, axis, ang, mv = [0, 0, 0]) => { const c = Math.cos(ang), s = Math.sin(ang), [x, y, z] = axis, k = 1 - c, m = [x * x * k + c, y * x * k + z * s, z * x * k - y * s, 0, x * y * k - z * s, y * y * k + c, z * y * k + x * s, 0, x * z * k + y * s, y * z * k - x * s, z * z * k + c, 0, 0, 0, 0, 1]; for (let r = 0; r < 3; r++) m[12 + r] = pv[r] + mv[r] - (m[r] * pv[0] + m[4 + r] * pv[1] + m[8 + r] * pv[2]); return new Float32Array(m); };   // turn around an axis through a joint
+  const UP = [0, 1, 0], OUT = [0, 0, 1];
   function setPose(n) {
     const t = n / FPS, wave = (p, o = 0) => Math.sin(t * Math.PI * 2 / p + o), hand = still ? 0 : 1; pose.n = n; pose.boil = still ? 0 : Math.floor(n / 2) % 5; pose.flick = still ? 1 : 1 + rnd(n, 9) * .004;
-    act.lookNow += (act.look - act.lookNow) * .38; for (let k = 0; k < 2; k++) act.fleeNow[k] += (act.flee[k] - act.fleeNow[k]) * .42;
-    const b = wave(3.2), j = pulse(t, act.jab, .42);                   // a slow breath; a click makes a quick jab toward the slime
-    model4.set(BUNS, place(feet, [.22 * j + hand * rnd(n, 1) * .0015, 0, 0], [1 - .008 * b, 1 + .018 * b, 1 - .008 * b], act.lookNow, -.12 * j + hand * rnd(n, 2) * .004));
-    const f = wave(1.8), w = wave(.9, .6), q = pulse(t, act.squish, .66), qb = Math.sin(clamp((t - act.squish) / .66, 0, 1) * Math.PI * 3) * q;   // floating jelly: bob, squash, and stretch; a click makes it bounce
-    model4.set(SLIME, place(sb.c, [act.fleeNow[0], .06 * f + .25 * q + act.fleeNow[1], 0], [1 + .035 * w + .18 * qb, 1 - .04 * w - .2 * qb, 1 + .035 * w + .18 * qb], 0, .05 * wave(2.6) - act.fleeNow[0] * .6 + hand * rnd(n, 3) * .003));
+    if (act.fight && n - act.fight.n >= FIGHTS[act.fight.who].len) { act.fight = act.next && {who: act.next, n}; act.next = null; }
+    const F = act.fight && FIGHTS[act.fight.who], f = F ? n - act.fight.n : 0, B = F ? F.buns : {}, S = F ? F.slime : {}; pose.shake = F ? shake(F.shake, f) : 0;
+    act.lookNow += ((F ? 0 : act.look) - act.lookNow) * .38; for (let k = 0; k < 2; k++) act.fleeNow[k] += ((F ? 0 : act.flee[k]) - act.fleeNow[k]) * .42;
+    // bunsoootchi: a slow breath, and whatever the fight asks for. Only his clay body squashes; his head, helmet, arms, and blades ride along unchanged
+    const b = wave(3.2), q = track(B.squash, f) * 1.3, by = track(B.y, f) + (F ? hop(F.hopsB, f) : 0), air = about(MIDDLE, OUT, track(B.flip, f), [track(B.x, f) + hand * rnd(n, 1) * .0015, by, 0]);
+    const stand = q => mul(air, place(feet, [0, 0, 0], [1 - .008 * b + q * .5, 1 + .018 * b - q, 1 - .008 * b + q * .5], act.lookNow + track(B.turn, f) + track(B.spin, f, true), track(B.lean, f) + hand * rnd(n, 2) * .004)), root = stand(q), firm = stand(0); model4.set('B0', root);
+    const spot = (m, p) => [0, 1, 2].map(k => m[k] * p[0] + m[4 + k] * p[1] + m[8 + k] * p[2] + m[12 + k]);
+    const joint = (k, m) => { if (!F) return model4.set('B' + k, root); const o = mul(k > 3 ? root : firm, m), a = spot(root, JOINTS[k]), c = spot(o, JOINTS[k]); for (let i = 0; i < 3; i++) o[12 + i] += a[i] - c[i]; model4.set('B' + k, o); };
+    const arm = (k, lift, swing) => joint(k, mul(about(JOINTS[k], UP, swing), about(JOINTS[k], armUp[k - 2], lift)));
+    joint(1, mul(about(JOINTS[1], OUT, track(B.nod, f)), about(JOINTS[1], UP, track(B.look, f)))); arm(2, track(B.liftL, f), track(B.swingL, f)); arm(3, track(B.liftR, f), track(B.swingR, f));
+    joint(4, about(JOINTS[4], OUT, track(B.legL, f))); joint(5, about(JOINTS[5], OUT, track(B.legR, f)));
+    // the slime: floating jelly that bobs, squashes, and stretches. Its loose drops trail a little behind it
+    const bob = wave(1.8), w = wave(.9, .6), slimeAt = f => { const s = track(S.squash, f) + (F ? wobble(F.hits, f) : 0); return place(sb.c, [act.fleeNow[0] + track(S.x, f), .06 * bob + act.fleeNow[1] + track(S.y, f), 0], [(1 + .035 * w) * (1 - s), (1 - .04 * w) * (1 + .8 * s), (1 + .035 * w) * (1 - .35 * s)], 0, .05 * wave(2.6) - act.fleeNow[0] * .6 + track(S.roll, f) + hand * rnd(n, 3) * .003); };
+    const jelly = slimeAt(f); model4.set('S0', jelly); model4.set('S1', jelly); model4.set('S2', F ? mul(jelly, about(eye, [1, 0, 0], -clamp(by * .7, 0, .5))) : jelly);     // its eye follows him up into the air
+    drops.forEach((d, i) => model4.set('S' + d.b, F ? slimeAt(Math.max(0, f - 1 - i * .5)) : jelly));
+    extra = F ? goo(F, f).map(([i, x, y, z, size, long, ang]) => { const d = drops[i], c = d.c; return {k: 'S' + d.b, m: place(c, [x - c[0], y - c[1], z - c[2]], long < 1 ? [size, size * long, size] : [size * long, size / Math.sqrt(long), size / Math.sqrt(long)], 0, ang)}; }) : [];
     tufts.forEach((g, i) => model4.set(g.g, place(g.p, [0, 0, 0], [1, 1, 1], 0, .045 * wave(2.4, i * 1.3) + hand * rnd(n, 20 + i) * .006)));
   }
 
@@ -328,7 +351,7 @@ export async function startHero(box, {model, view: fixedView} = {}) {
       const dx = (p[0] - sb.c[0]) / cam.half, dy = (p[1] - sb.c[1]) / cam.hh, d = Math.hypot(dx, dy), k = d < .35 ? (.35 - d) / .35 : 0; act.flee = [Math.min(0, -Math.sign(dx || 1) * .18 * k), -Math.sign(dy || 1) * .1 * k];   // the slime backs away, never into the tree
     });
     box.addEventListener('pointerleave', () => { act.look = 0; act.flee = [0, 0]; lean.x = lean.y = 0; });
-    box.addEventListener('click', e => { const w = who(at(e.clientX, e.clientY)), t = performance.now() / 1000; if (w === 'buns') act.jab = t; else if (w === 'slime') act.squish = t; askTilt(); });
+    box.addEventListener('click', e => { const w = who(at(e.clientX, e.clientY)); if (w && act.fight) act.next = w; else if (w) act.fight = {who: w, n: pose.n + 1}; askTilt(); });
   }
   // phones: tilting the phone leans the view (iPhones ask for permission on the first tap)
   const onTilt = e => { if (e.gamma == null) return; lean.x = clamp(e.gamma / 25, -1, 1); lean.y = clamp(((e.beta || 45) - 45) / 25, -1, 1); };
@@ -342,7 +365,7 @@ export async function startHero(box, {model, view: fixedView} = {}) {
   function tick(now) {
     running = false; if (!live || !visible || document.hidden) return;
     if (!box.isConnected || !box.clientWidth) { setTimeout(loop, 400); return; }   // moved off the page: wait, don't draw
-    lean.nx += (lean.x - lean.nx) * .05; lean.ny += (lean.y - lean.ny) * .05; const old = camKey, n = Math.floor(now / 1000 * FPS), fresh = n !== pose.n; frame(); if (fresh) setPose(n); if (fresh || camKey !== old) render(fresh); loop();   // between poses nothing is drawn unless the view moves
+    lean.nx += (lean.x - lean.nx) * .05; lean.ny += (lean.y - lean.ny) * .05; const old = camKey, n = Math.floor(now / 1000 * FPS), fresh = n !== pose.n; if (fresh) setPose(n); frame(); if (fresh || camKey !== old) render(fresh); loop();   // between poses nothing is drawn unless the view moves
   }
   function loop() { if (!running && !still) { running = true; requestAnimationFrame(tick); } }
   const again = () => { measure(); if (live && box.clientWidth) { frame(); render(true); } };

@@ -2,14 +2,18 @@
 import {MeshoptSimplifier} from 'meshoptimizer'; import fs from 'fs'; import zlib from 'zlib'; import * as THREE from 'three'; import {MeshBVH} from 'three-mesh-bvh';
 await MeshoptSimplifier.ready; const parts = JSON.parse(fs.readFileSync('dense.json')), ao = JSON.parse(fs.readFileSync('ao.json')), Q = +(process.env.Q || 1);
 const MATS = ['skin', 'hair', 'suit', 'gold', 'blade', 'bead', 'shine', 'slime', 'eyeball', 'pupil', 'grass', 'soil', 'rock', 'tuft', 'leafTop', 'leafLow', 'leafA', 'leafB', 'apple', 'trunk', 'hill', 'cloud', 'dome'];
+// joints, so the fighters can be posed: 0 body, 1 head and helmet, 2 and 3 arms, 4 and 5 legs. For the slime: 0 body, 1 eyeball, 2 pupil, 3 to 6 loose drops
+const joint = p => p.g === 4 ? 1 : p.g === 1 ? ({'UV Sphere.001': 1, 'UV Sphere 17': 2, 'UV Sphere.002': 3, 'UV Sphere 14': 4, 'UV Sphere 15': 5, 'UV Sphere 12': 6})[p.n] || 0 : p.g ? 0 :
+  /^(Tube\.001|Tube\.003|Quad Sphere\.002)$/.test(p.n) ? 2 : /^(Tube\.002|Tube 4|Quad Sphere\.003)$/.test(p.n) ? 3 : /^(Legs|Foot\.001)$/.test(p.n) ? 4 : /^(Legs\.001|Foot)$/.test(p.n) ? 5 : /^(Ear|Eye|Shine|Head|Quad)/.test(p.n) ? 1 : 0;
+parts.forEach(p => p.b = joint(p));
 parts.forEach((p, j) => { const n = p.P.length / 3, A = new Float32Array(n * 4); for (let i = 0; i < n; i++) { A[4 * i] = p.N[3 * i]; A[4 * i + 1] = p.N[3 * i + 1]; A[4 * i + 2] = p.N[3 * i + 2]; A[4 * i + 3] = ao[j][i]; }
   const e = p.err * Q, wn = e / .16, wa = p.g === 4 ? 0 : e / (/soil|grass/.test(MATS[p.m]) ? .025 : .11); p.P = Float32Array.from(p.P); p.A = ao[j];
   p.I = [...MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(p.I), p.P, 3, A, 4, [wn, wn, wn, wa], null, 0, e, ['ErrorAbsolute', 'Prune'])[0]]; });
 const before = parts.reduce((a, p) => a + p.I.length / 3, 0);
-// what can be seen: the camera only leans 4 degrees either way; bunsoootchi turns up to 20 degrees; the light needs what faces it, for shadows
+// what can be seen: the camera only leans 4 degrees either way; the fighters turn every way, so only what their own joint always hides is dropped; the light needs what faces it, for shadows
 const deg = Math.PI / 180, cam = (yaw, tilt = 5.5) => new THREE.Vector3(Math.sin(yaw * deg) * Math.cos(tilt * deg), Math.sin(tilt * deg), Math.cos(yaw * deg) * Math.cos(tilt * deg));
-const SUN = new THREE.Vector3(-4.2, 9, 6.5).normalize(); const views = {still: [-5, 0, 5].map(y => cam(y)).concat(SUN), bg: [-5, 0, 5].map(y => cam(y)), act: [-28, -14, 0, 14, 28].flatMap(y => [cam(y, 0), cam(y, 14)]).concat(SUN)};
-const group = p => p.g === 0 ? 'buns' : p.g === 1 ? 'slime' : p.g === 3 ? 'bg' : p.g === 4 ? 'dome' : p.g === 2 ? 'set' : 't' + p.g; const B = {};
+const SUN = new THREE.Vector3(-4.2, 9, 6.5).normalize(); const views = {still: [-5, 0, 5].map(y => cam(y)).concat(SUN), bg: [-5, 0, 5].map(y => cam(y)), act: [-60, -30, 0, 30, 60].flatMap(t => [0, 45, 90, 135, 180, 225, 270, 315].map(y => cam(y + t, t))).concat(cam(0, 89), cam(0, -89))};
+const group = p => p.g === 0 ? 'buns' + p.b : p.g === 1 ? 'slime' + p.b : p.g === 3 ? 'bg' : p.g === 4 ? 'dome' : p.g === 2 ? 'set' : 't' + p.g; const B = {};
 const bvh = k => B[k] ||= (() => { const g = new THREE.BufferGeometry(), P = [], I = []; for (const p of parts.filter(p => group(p) === k)) { const o = P.length / 3; for (const x of p.P) P.push(x); for (const x of p.I) I.push(x + o); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); return new MeshBVH(g); })();
 const ray = new THREE.Ray(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nn = new THREE.Vector3(), q = new THREE.Vector3();
 for (const p of parts) { const ed = new Map(); for (let t = 0; t < p.I.length; t += 3) for (let k = 0; k < 3; k++) { const a = p.I[t + k], b = p.I[t + (k + 1) % 3], q = a < b ? a * 1e6 + b : b * 1e6 + a; ed.set(q, (ed.get(q) || 0) + 1); } p.open = /leaf/.test(MATS[p.m]) && [...ed.values()].filter(v => v === 1).length > 8; if (p.g === 4 || MATS[p.m] === 'slime') continue; const T = bvh(group(p)), V = p.g < 2 ? views.act : p.g === 3 ? views.bg : views.still, nt = p.I.length / 3, keep = new Uint8Array(nt);
@@ -19,8 +23,8 @@ for (const p of parts) { const ed = new Map(); for (let t = 0; t < p.I.length; t
   const touch = new Uint8Array(p.P.length / 3); for (let t = 0; t < nt; t++) if (keep[t]) for (let e = 0; e < 3; e++) touch[p.I[3 * t + e]] = 1;
   p.I = p.I.filter((_, i) => { const t = (i / 3 | 0) * 3; return touch[p.I[t]] || touch[p.I[t + 1]] || touch[p.I[t + 2]]; }); }
 // merge parts that share a group and a clay colour, then write triangles as a walk across the surface: mostly "next new point", each point guessed from its neighbours
-const chunks = new Map(); for (const p of parts) { if (!p.I.length) continue; const k = p.g * 100 + p.m; if (!chunks.has(k)) chunks.set(k, {g: p.g, m: p.m, P: [], A: [], I: [], N: []}); const o = chunks.get(k), base = o.P.length / 3, map = new Map(); for (const i of p.I) { let j = map.get(i); if (j === undefined) { j = map.size; map.set(i, j); o.P.push(p.P[3 * i], p.P[3 * i + 1], p.P[3 * i + 2]); o.A.push(p.A[i]); o.N.push(p.N[3 * i], p.N[3 * i + 1], p.N[3 * i + 2]); } o.I.push(base + j); } }
-const list = [...chunks.values()].sort((x, y) => x.g - y.g || x.m - y.m); const sym = [], res = [[], [], []], occ = [], head = []; const own = []; let NV = 0, NT = 0;
+const chunks = new Map(); for (const p of parts) { if (!p.I.length) continue; const k = p.g * 1e4 + p.b * 100 + p.m; if (!chunks.has(k)) chunks.set(k, {g: p.g, b: p.b, m: p.m, P: [], A: [], I: [], N: []}); const o = chunks.get(k), base = o.P.length / 3, map = new Map(); for (const i of p.I) { let j = map.get(i); if (j === undefined) { j = map.size; map.set(i, j); o.P.push(p.P[3 * i], p.P[3 * i + 1], p.P[3 * i + 2]); o.A.push(p.A[i]); o.N.push(p.N[3 * i], p.N[3 * i + 1], p.N[3 * i + 2]); } o.I.push(base + j); } }
+const list = [...chunks.values()].sort((x, y) => x.g - y.g || x.b - y.b || x.m - y.m); const sym = [], res = [[], [], []], occ = [], head = []; const own = []; let NV = 0, NT = 0;
 for (const o of list) { const step = o.g < 2 ? 1 / 3072 : o.g === 3 ? 1 / 256 : 1 / 1536; const I = o.I, nt = I.length / 3, he = new Map(), S = o.P.length / 3 + 1; for (let t = 0; t < nt; t++) for (let e = 0; e < 3; e++) { const k = I[3 * t + e] * S + I[3 * t + (e + 1) % 3]; if (!he.has(k)) he.set(k, 3 * t + e); }
   const X = i => [0, 1, 2].map(k => Math.round(o.P[3 * i + k] / step)), Lv = i => Math.round(o.A[i] * 63); const id = new Map(), out = [], done = new Uint8Array(nt), used = new Set(); let tris = 0; const zz = v => v < 0 ? -2 * v - 1 : 2 * v;
   const put = (i, pr, pa) => { const x = X(i); for (let k = 0; k < 3; k++) res[k].push(zz(x[k] - pr[k])); occ.push(zz(Lv(i) - pa) & 255); id.set(i, out.length); out.push(i); };
@@ -31,7 +35,7 @@ for (const o of list) { const step = o.g < 2 ? 1 / 3072 : o.g === 3 ? 1 / 256 : 
     for (let h = 0; h < queue.length; h++) { const [x, y, z] = queue[h]; const k = y * S + x; if (used.has(k)) continue; const e = he.get(k); if (e === undefined || done[e / 3 | 0]) { sym.push(1); continue; } const t = e / 3 | 0, r = e % 3, n = I[3 * t + (r + 2) % 3]; const px = X(x), py = X(y), pz = X(z);
       code(n, [0, 1, 2].map(k => px[k] + py[k] - pz[k]), (Lv(x) + Lv(y)) >> 1); done[t] = 1; tris++; used.add(k); used.add(x * S + n); used.add(n * S + y); queue.push([x, n, y], [n, y, x]); } }
   if (tris !== nt) throw Error('lost triangles'); if (MATS[o.m] === 'blade') for (const i of out) for (let k = 0; k < 3; k++) own.push(Math.round(o.N[3 * i + k] * 127) & 255);
-  NV += out.length; NT += nt; head.push([o.g, o.m, nt, out.length, Math.round(1 / step)]); o.nt = nt; }
+  NV += out.length; NT += nt; head.push([o.g | o.b << 8, o.m, nt, out.length, Math.round(1 / step)]); o.nt = nt; }
 const u16 = a => { const m = Math.max(...a.slice(0, 1e5)); a.forEach(x => { if (x > 65535) throw Error('range'); }); return [Uint8Array.from(a, x => x & 255), Uint8Array.from(a, x => x >> 8)]; };
 const hd = new Uint8Array(new Uint32Array([list.length, sym.length, NV, ...head.flat()]).buffer); const raw = Buffer.concat([hd, ...u16(sym), ...res.flatMap(u16), Uint8Array.from(occ), Uint8Array.from(own)]);
 const gz = zlib.gzipSync(raw, {level: 9}); fs.writeFileSync('scene.bin', gz); fs.writeFileSync('scene.raw', raw);

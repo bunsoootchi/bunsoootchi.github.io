@@ -150,6 +150,7 @@
   .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
   .scene.ready canvas { opacity: 1; }
   .letter .pad { justify-content: center; }
+  .letter .pad { pointer-events: none; } .letter .pad > * { pointer-events: auto; }   /* on phones this layer lies over the 3D scene: let taps through to the fighters */
   .scene-top { display: none; }
   .letter .hi { font: 400 clamp(24px, 4.6cqw, 40px)/1 "Gochi Hand", cursive; color: var(--green); }
   .letter h1 img { width: min(100%, 74cqw); margin: 1.4cqh 0 4.4cqh -1.6cqw; }
@@ -1441,12 +1442,13 @@ single.addEventListener('change', () => startAt(spreadOf(cur)));
 addEventListener('resize', () => { if (C && C.kind === 'peel') { const old = C; C = null; finish(old, false); } });
 startAt(ids.indexOf(location.hash.slice(1)));
 
-// the live 3D scene: its two small files download together, and only once the first page is open or next in line
+// the live 3D scene: its small files download together, and only once the first page is open or next in line
 let sceneAsked = false;
 function loadScene() {
   if (sceneAsked || spreadOf(cur) > 1) return; sceneAsked = true;
-  const model = fetch('./art/hero3d/scene.bin?v=1', {priority: 'low'});
-  import('./art/hero3d/hero3d.js?v=36').then(({startHero}) => startHero(sceneBox, {model})).catch(() => {});   // if anything fails, the still picture stays
+  const model = fetch('./art/hero3d/scene.bin?v=2', {priority: 'low'});
+  import('./art/hero3d/fight.js?v=1').catch(() => {});   // asked for now so it arrives side by side with the next file, which uses it
+  import('./art/hero3d/hero3d.js?v=37').then(({startHero}) => startHero(sceneBox, {model})).catch(() => {});   // if anything fails, the still picture stays
 }
 loadScene(); started = true;
 </script>
