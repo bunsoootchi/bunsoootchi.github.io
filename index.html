@@ -21,6 +21,8 @@
 <meta name="twitter:title" content="bunsoootchi">
 <meta name="twitter:description" content="Custom apps, games, and art for Tamagotchis, mini e-readers, and other niche devices.">
 <meta name="twitter:image" content="https://bunsoootchi.github.io/og-image.jpg">
+<link rel="preload" as="image" href="./art/hero3d/still-wide.webp" media="(max-width: 760px), (max-aspect-ratio: 4/5), (min-aspect-ratio: 2.2)" fetchpriority="high">
+<link rel="preload" as="image" href="./art/hero3d/still-tall.webp" media="(min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2)" fetchpriority="high">
 <script type="importmap">{"imports":{"three":"./art/hero3d/three/build/three.module.min.js","three/addons/":"./art/hero3d/three/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,8 +142,13 @@
   .curl[hidden] { display: none; }
 
   /* ================= 01 WHO I AM ================= */
-  .scene { position: absolute; inset: 0; background: #BFE3F2; }
-  .scene canvas { display: block; filter: contrast(1.08) saturate(1.15); }   /* the light itself now gives the depth; a light grade keeps it crisp */
+  /* a still picture of the 3D scene shows right away, in exactly the same place; the live scene fades in over it when it is ready */
+  .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; background: linear-gradient(#3BB4F2 50%, #EFA680 50%); }
+  .scene-still { --u: max(100cqw / 7.6, min(100cqw / 3.4, 100cqh / 3)); position: absolute; left: 50%; top: 50%; width: calc(6.2 * var(--u)); height: calc(3.6 * var(--u)); transform: translate(-50%, -50%);
+    background: url(./art/hero3d/still-wide.webp) center / 100% 100%; }
+  @media (min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2) { .scene-still { width: calc(3.44 * var(--u)); height: calc(5.5 * var(--u)); background-image: url(./art/hero3d/still-tall.webp); } }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
+  .scene.ready canvas { opacity: 1; }
   .letter .pad { justify-content: center; }
   .scene-top { display: none; }
   .letter .hi { font: 400 clamp(24px, 4.6cqw, 40px)/1 "Gochi Hand", cursive; color: var(--green); }
@@ -873,9 +880,10 @@ const single = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let mode = single.matches ? 'one' : 'two';
 let cur = 0;      // two pages: spread; one page: page
+let started = false;   // the first page is up
 let C = null;     // the page that is curling right now
 
-const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.setAttribute('aria-hidden', 'true');
+const sceneBox = document.createElement('div'); sceneBox.className = 'scene'; sceneBox.setAttribute('aria-hidden', 'true'); sceneBox.innerHTML = '<div class="scene-still"></div>';
 // one page at a time: the 3D scene sits on top of the intro, so the first page is never only the scene
 // one page at a time: spreads whose words sit on the left show their main picture first
 const VISUAL_FIRST = [3, 5, 7, 9];
@@ -958,7 +966,7 @@ function settle() {
   curlBtn.hidden = cur >= maxPos();
   markRibbons(cur);
   history.replaceState(null, '', '#' + ids[spreadOf(cur)]);
-  warm(cur, cur); playVisible();
+  warm(cur, cur); playVisible(); if (started) loadScene();
   idle(() => warm(cur - 1, cur + 2));
 }
 // the bookmark for a page: its tab drops and turns blue (right away on a click, before the page has turned)
@@ -1433,7 +1441,14 @@ single.addEventListener('change', () => startAt(spreadOf(cur)));
 addEventListener('resize', () => { if (C && C.kind === 'peel') { const old = C; C = null; finish(old, false); } });
 startAt(ids.indexOf(location.hash.slice(1)));
 
-import('./art/hero3d/hero3d.js?v=34').then(({startHero}) => startHero(sceneBox, {raise: () => 0})).catch(() => {});
+// the live 3D scene: its two small files download together, and only once the first page is open or next in line
+let sceneAsked = false;
+function loadScene() {
+  if (sceneAsked || spreadOf(cur) > 1) return; sceneAsked = true;
+  const model = fetch('./art/hero3d/scene.bin?v=1', {priority: 'low'});
+  import('./art/hero3d/hero3d.js?v=35').then(({startHero}) => startHero(sceneBox, {model})).catch(() => {});   // if anything fails, the still picture stays
+}
+loadScene(); started = true;
 </script>
 </body>
 </html>

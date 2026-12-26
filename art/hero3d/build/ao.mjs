@@ -1,0 +1,14 @@
+// step 2: measure how much open sky each point sees (soft shading in creases and under things), once, here, so phones never have to
+import {Worker, isMainThread, workerData, parentPort} from 'worker_threads'; import fs from 'fs'; import * as THREE from 'three'; import {MeshBVH} from 'three-mesh-bvh';
+const parts = JSON.parse(fs.readFileSync('dense.json')); const G = {buns: 0, slime: 1, set: 2, bg: 3, dome: 4};
+const occl = {buns: p => p.g === 0 || p.g === 2, slime: p => p.g === 1, set: p => p.g === 2 || p.g >= 5, bg: p => p.g === 3};
+const kind = p => p.g === 0 ? 'buns' : p.g === 1 ? 'slime' : p.g === 3 ? 'bg' : p.g === 4 ? null : 'set'; const R = {buns: .45, slime: .5, set: .95, bg: 3};
+if (isMainThread) { const t = Date.now(), n = 4, res = {}; await Promise.all([...Array(n).keys()].map(i => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), {workerData: {i, n}}); w.on('message', m => Object.assign(res, m)); w.on('error', no); w.on('exit', ok); })));
+  fs.writeFileSync('ao.json', JSON.stringify(res)); console.log('ao', Object.keys(res).length, 'parts', Date.now() - t, 'ms'); }
+else { const {i, n} = workerData, B = {}, out = {}; const bvh = k => B[k] ||= (() => { const g = new THREE.BufferGeometry(), P = [], I = []; for (const p of parts.filter(occl[k])) { const o = P.length / 3; for (const x of p.P) P.push(x); for (const x of p.I) I.push(x + o); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); return new MeshBVH(g); })();
+  const S = 80, dirs = [...Array(S).keys()].map(s => { const u = (s + .5) / S, r = Math.sqrt(u), a = s * 2.399963; return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - u)]; }); const ray = new THREE.Ray();
+  const order = parts.map((p, j) => [p.P.length, j]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  order.forEach((j, o) => { if (o % n !== i) return; const p = parts[j], k = kind(p); if (!k) { out[j] = p.P.filter((_, q) => q % 3 === 0).map(() => 1); return; } const T = bvh(k), A = [];
+    for (let v = 0; v < p.P.length; v += 3) { const N = [p.N[v], p.N[v + 1], p.N[v + 2]], h = Math.abs(N[1]) < .9 ? [0, 1, 0] : [1, 0, 0]; let t = [N[1] * h[2] - N[2] * h[1], N[2] * h[0] - N[0] * h[2], N[0] * h[1] - N[1] * h[0]]; const l = Math.hypot(...t); t = t.map(x => x / l); const b = [N[1] * t[2] - N[2] * t[1], N[2] * t[0] - N[0] * t[2], N[0] * t[1] - N[1] * t[0]]; let s = 0;
+      for (const d of dirs) { ray.origin.set(p.P[v] + N[0] * .006, p.P[v + 1] + N[1] * .006, p.P[v + 2] + N[2] * .006); ray.direction.set(t[0] * d[0] + b[0] * d[1] + N[0] * d[2], t[1] * d[0] + b[1] * d[1] + N[1] * d[2], t[2] * d[0] + b[2] * d[1] + N[2] * d[2]).normalize(); const q = T.raycastFirst(ray, THREE.DoubleSide, 0, R[k]); if (q) s += (1 - q.distance / R[k]) ** .8; }
+      A.push(+(1 - s / S).toFixed(3)); } out[j] = A; }); parentPort.postMessage(out); }
