@@ -24,3 +24,8 @@
   - `art/hero3d/hero3d.js` (now `?v=38`): `startHero` returns `{attack}`, and the scene box sends a `fight` event with the fight's length in seconds, or 0 when it ends.
   - With reduced motion on, there is no moving scene, so there is no button.
   - MAC: copy these `index.html` edits into `book/index.html` too.
+- 2026-12-27, NOT published yet: the attack button is now the user's pick of six designs, "Double ring": a dark circle with Lucide's crossed swords inside a thin white ring, and the ring refills as the cooldown. The licence is in `art/icons/LUCIDE-LICENSE.txt`. This replaces the blue button described above.
+- Same day, NOT published yet: taller 3D scene on phones held upright, with a smaller logo and smaller words under it (the user asked, especially for the iPhone Duo and Galaxy Z Fold 8). At 510x670 the scene went from 36% to 61% of the page, at 390x844 from 42% to 55%, and at 360x640 from 36% to 49%.
+  - `index.html`: three media blocks at the end of the styles set `--scene`, the scene's height. Tablets and computers are unchanged.
+  - `still-phone.webp` was remade taller (6.2 by 4.8 scene units, 1240x960, `?v=2`), because the old one was too short for the new shape.
+  - MAC: copy these `index.html` edits into `book/index.html` too.

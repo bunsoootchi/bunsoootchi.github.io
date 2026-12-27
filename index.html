@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="bunsoootchi">
 <meta name="twitter:description" content="Custom apps, games, and art for Tamagotchis, mini e-readers, and other niche devices.">
 <meta name="twitter:image" content="https://bunsoootchi.github.io/og-image.jpg">
-<link rel="preload" as="image" href="./art/hero3d/still-phone.webp" media="(max-width: 760px)" fetchpriority="high">
+<link rel="preload" as="image" href="./art/hero3d/still-phone.webp?v=2" media="(max-width: 760px)" fetchpriority="high">
 <link rel="preload" as="image" href="./art/hero3d/still-wide.webp?v=2" media="(min-width: 760.1px) and (max-aspect-ratio: 4/5), (min-width: 760.1px) and (min-aspect-ratio: 2.2)" fetchpriority="high">
 <link rel="preload" as="image" href="./art/hero3d/still-tall.webp?v=2" media="(min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2)" fetchpriority="high">
 <script type="importmap">{"imports":{"three":"./art/hero3d/three/build/three.module.min.js","three/addons/":"./art/hero3d/three/examples/jsm/"}}</script>
@@ -177,26 +177,28 @@
   .scene { position: absolute; inset: 0; overflow: hidden; container-type: size; background: linear-gradient(#3BB4F2 50%, #EFA680 50%); }
   .scene-still { --u: max(100cqw / 7.6, min(100cqw / 3.4, 100cqh / 3)); position: absolute; left: 50%; top: 50%; width: calc(6.2 * var(--u)); height: calc(3.6 * var(--u)); transform: translate(-50%, -50%);
     background: url(./art/hero3d/still-wide.webp?v=2) center / 100% 100%, url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAQBgCdASooABcAPwFyrVKrJqOiqrgKAWAgCWwAgm9MAHOFSR97xDRObtXH79mY5vmUNUIKw5Vr+AAA/loSZeP7MMPUJUrnSe78z7X2KxkJO/Z1NZP/0EFKnUlhgJPDs01qs4YKtYAD5YTh/F1uOoyG5TDdH3DfZJ2Z/oG0sUyqVbTKQMiSsl3n9k/G2Rlf7pIoTwA5oEvS//xr9gJlSb4Qy68usfTY6BinKvNFJLApvNYNzF3zIP3At4jyuD+gAAA=) center / 100% 100%; }   /* the second picture is a tiny blurry one inside this file: it shows while the sharp one is on its way */
-  @media (max-width: 760px) { .scene-still { background-image: url(./art/hero3d/still-phone.webp), url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAQBgCdASooABcAPwFyrVKrJqOiqrgKAWAgCWwAgm9MAHOFSR97xDRObtXH79mY5vmUNUIKw5Vr+AAA/loSZeP7MMPUJUrnSe78z7X2KxkJO/Z1NZP/0EFKnUlhgJPDs01qs4YKtYAD5YTh/F1uOoyG5TDdH3DfZJ2Z/oG0sUyqVbTKQMiSsl3n9k/G2Rlf7pIoTwA5oEvS//xr9gJlSb4Qy68usfTY6BinKvNFJLApvNYNzF3zIP3At4jyuD+gAAA=); } }
+  @media (max-width: 760px) { .scene-still { height: calc(4.8 * var(--u)); background-image: url(./art/hero3d/still-phone.webp?v=2), url(data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAACwBQCdASooAB8APxGAuFYsJ6UjpWmZgCIJbAB3YlP8B4m2+iKSBdHSGlXi461LUlkLpSWK9YAA/FPF6h8KfgQ1qLA4bkMm3DGpGpep/68YQxTdP/8iBhcLhA9OiDw1kwjJxLjki6sYwciyBe2TS7Vys7pwV3aFUwgi742zKLx9EuErJ0t17TDoZ1ZuuSp5HZNNhOT8iglFyL4O5+Z72qADBtYAtomTgZQdtUqtTXpBCYX8mVYmNFfFhfwYqPUzZ/g3oo0ibD3A5WbtbuzPQVnj4AAAAA==); } }
   @media (min-width: 760.1px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 2.2) { .scene-still { width: calc(3.44 * var(--u)); height: calc(5.5 * var(--u)); background-image: url(./art/hero3d/still-tall.webp?v=2), url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAABQBgCdASoaACoAPvlmq06qpaQiNVgIAVAfCWwAuzOOg7ASLYHVtpHLT9LHTKkfN0MH30ckF5obbo2AAAD3BCX9kx3W1auswon5RmQn/yCaOx4KT7jYdK2j+R71XVNxf8JSlaLbStrf8g5J5xOCBrHaCl5b6y6sk1eTn2eaEW0ExQBbOryInsHfM9uAni5RBQfRg8QNLY9eXxrPlmHgJ8X31nxrR4MU667c6JmiqQv3KvJR5UNrFJ37Pc38nLHdjzgUTEe0jV0/IAAA); } }
   .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s; }
   .scene.ready canvas { opacity: 1; }
-  /* the attack button, lower right in the scene. It comes in with the moving scene, so it always works when it is there */
-  @property --cd { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
-  .attack { --s: clamp(52px, 17cqh, 70px); position: absolute; z-index: 2; right: clamp(14px, 3.4cqw, 30px); bottom: clamp(14px, 3.6cqh, 32px); width: var(--s); height: var(--s); padding: 0; border: 3px solid #fff; border-radius: 50%; cursor: pointer; color: #fff;
-    background: radial-gradient(circle at 50% 28%, #5B78EE, #3049B8 68%); box-shadow: inset 0 -4px 0 rgba(13, 20, 60, .28), 0 5px 0 #1F2A5C, 0 9px 14px rgba(94, 38, 24, .34); -webkit-tap-highlight-color: transparent; visibility: hidden; transition: transform .12s, box-shadow .12s; }
+  /* the attack button, lower right in the scene: a dark circle inside a thin white ring, and the ring is also the timer. It comes in with the moving scene, so it always works when it is there */
+  .attack { --s: clamp(56px, 17cqh, 66px); position: absolute; z-index: 2; right: clamp(14px, 3.4cqw, 28px); bottom: clamp(14px, 3.6cqh, 28px); width: var(--s); height: var(--s); padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer;
+    filter: drop-shadow(0 4px 10px rgba(70, 28, 16, .24)); -webkit-tap-highlight-color: transparent; visibility: hidden; transition: transform .18s var(--ease); }
   .scene.ready .attack { visibility: visible; }
-  .attack svg { position: absolute; inset: 14%; width: 72%; height: 72%; overflow: visible; transition: opacity .2s; }
-  .attack:hover { transform: translateY(-1px); }
-  .attack:active, .attack.busy { transform: translateY(4px); box-shadow: inset 0 -2px 0 rgba(13, 20, 60, .28), 0 1px 0 #1F2A5C, 0 3px 6px rgba(94, 38, 24, .3); }
+  .attack svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .at-disc { fill: var(--ink); stroke: none; transition: fill .18s; }
+  .at-track, .at-ring { stroke-width: 3; } .at-track { opacity: .35; }
+  .at-ring { stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .at-icon { stroke-width: 2; transition: opacity .18s; }
+  @media (hover: hover) { .attack:not(.busy):hover .at-disc { fill: #343A5E; } }
+  .attack:not(.busy):active { transform: scale(.92); } .attack:not(.busy):active .at-disc { fill: #343A5E; }
   .attack:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .attack.hello { animation: at-hello .7s .5s both; }
-  .attack.busy { cursor: default; } .attack.busy svg { opacity: .55; }
-  .attack::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; background: conic-gradient(transparent var(--cd), rgba(13, 18, 48, .58) 0); }   /* the cooldown: a shade that sweeps away like a clock */
-  .attack.busy::after { opacity: 1; animation: at-cool var(--t, 5s) linear both; }
-  .attack.copy::after { animation: none; }
-  @keyframes at-cool { from { --cd: 0deg; } to { --cd: 360deg; } }
-  @keyframes at-hello { 0% { transform: scale(0); } 55% { transform: scale(1.16, 1.1); } 75% { transform: scale(.94, .97) translateY(2px); } 100% { transform: none; } }
+  .attack.hello { animation: at-hello .5s .4s var(--ease) both; }
+  .attack.busy { cursor: default; } .attack.busy .at-icon { opacity: .4; }
+  .attack.busy .at-ring { animation: at-cool var(--t, 5s) linear both; }   /* the cooldown: the ring draws itself full again */
+  .attack.copy .at-ring { animation: none; }
+  @keyframes at-cool { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes at-hello { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: none; } }
   .letter .pad { justify-content: center; }
   .letter .pad { pointer-events: none; } .letter .pad > * { pointer-events: auto; }   /* on phones this layer lies over the 3D scene: let taps through to the fighters */
   .scene-top { display: none; }
@@ -578,6 +580,36 @@
     .mag .m-dek { font-size: 15px; }
     .mag .m-body { font-size: 13.5px; line-height: 1.44; }
     .contents-a h2 { font-size: clamp(40px, min(13cqw, 11cqh), 96px); }
+  }
+  /* phones held upright: the 3D scene gets about half of the first page or more, and the logo and words below it are smaller to make room. Each height leaves just enough space for the words */
+  @media (max-width: 760px) and (max-aspect-ratio: 1/1) {
+    .letter { --scene: min(55cqh, 100cqh - 362px); }
+    .letter .scene-top { height: var(--scene); }
+    .letter .pad { padding-top: calc(var(--scene) + 1.6cqh - 58px); }
+    .letter .hi { font-size: 19px; }
+    .letter h1 img { width: min(48cqw, 25cqh); margin: .4cqh 0 1.2cqh -1cqw; }
+    .letter .dek { max-width: none; font-size: 15.5px; line-height: 1.36; }
+    .letter .rule { margin: 1.5cqh 0; height: 2px; }
+    .letter .body { max-width: none; font-size: 13.5px; line-height: 1.45; }
+    .letter .cta { margin-top: .8cqh; padding: 10px 0; font-size: 15px; }
+  }
+  @media (max-width: 760px) and (max-aspect-ratio: 1/1) and (max-height: 720px) {
+    .letter { --scene: max(40cqh, min(49cqh, 100cqh - 326px)); }
+    .letter .hi { font-size: 18px; }
+    .letter .dek { font-size: 15px; }
+    .letter .rule { margin: 1.2cqh 0; }
+    .letter .body { font-size: 13px; }
+  }
+  /* short and wide phones (iPhone Duo, Galaxy Z Fold 8): the words fit on two lines, so the scene gets even more */
+  @media (min-width: 440px) and (max-width: 760px) and (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+    .letter { --scene: max(46cqh, min(64cqh, 100cqh - 258px - env(safe-area-inset-bottom))); }
+    .letter .pad { padding-top: calc(var(--scene) + 8px - 58px); bottom: calc(16px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
+    .letter .hi { font-size: 18px; }
+    .letter h1 img { width: min(34cqw, 176px); margin: 2px 0 6px -1cqw; }
+    .letter .dek { font-size: 15px; }
+    .letter .rule { margin: 8px 0; }
+    .letter .body { font-size: 13px; }
+    .letter .cta { margin-top: 2px; padding: 9px 0; }
   }
 </style>
 <a class="skip" href="#book">Skip to the magazine</a>
@@ -1074,7 +1106,7 @@ function snapshot(page) {
     copies[i].replaceWith(rep);
   });
   c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  c.querySelectorAll('.attack').forEach((b, i) => { const cs = getComputedStyle(page.querySelectorAll('.attack')[i], '::after'); b.classList.remove('hello'); b.classList.add('copy'); b.style.setProperty('--cd', cs.getPropertyValue('--cd')); });   // the attack button's copy holds still on a turning page
+  c.querySelectorAll('.attack').forEach((b, i) => { const ring = page.querySelectorAll('.attack .at-ring')[i]; b.classList.remove('hello'); b.classList.add('copy'); b.querySelector('.at-ring').style.strokeDashoffset = getComputedStyle(ring).strokeDashoffset; });   // the attack button's copy holds still on a turning page
   c.inert = true; c.style.clipPath = '';
   return c;
 }
@@ -1510,8 +1542,8 @@ function loadScene() {
 function addAttack(hero) {
   if (!hero) return;   // no moving scene here, so nothing to fight
   const b = document.createElement('button'), moves = ['buns', 'slime']; b.type = 'button'; b.className = 'attack hello'; b.setAttribute('aria-label', 'Attack');
-  const blade = t => `<g transform="rotate(${t} 24 25)"><path d="M24 36v9" stroke="#1F2A5C" stroke-width="7" stroke-linecap="round"/><path d="M24 36v9" stroke="#E0AE48" stroke-width="3.8" stroke-linecap="round"/><path d="M24 0l4.8 35H24z" fill="#B9C6DC"/><path d="M24 0l-4.8 35H24z" fill="#fff"/><path d="M24 0l4.8 35h-9.6z" fill="none" stroke="#1F2A5C" stroke-width="1.8" stroke-linejoin="round"/></g>`;
-  b.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${blade(42)}${blade(-42)}</svg>`;
+  // crossed swords from Lucide (art/icons/LUCIDE-LICENSE.txt)
+  b.innerHTML = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle class="at-disc" cx="30" cy="30" r="22.8"/><circle class="at-track" cx="30" cy="30" r="27.5"/><circle class="at-ring" cx="30" cy="30" r="27.5" pathLength="100"/><g class="at-icon" transform="translate(19 19) scale(.9167)"><path d="m13 19 6-6M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5M14.828 6.172l2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586M16 16l4 4M19 21l2-2M5 14l4 4M5 21l-2-2M7.5 16.5 4 20"/></g></svg>';
   b.addEventListener('animationend', e => { if (e.animationName === 'at-hello') b.classList.remove('hello'); });
   b.addEventListener('click', e => { e.stopPropagation(); if (b.classList.contains('busy')) return; hero.attack(moves[0]); moves.reverse(); });
   sceneBox.addEventListener('fight', e => { b.classList.remove('busy'); b.setAttribute('aria-disabled', String(!!e.detail)); if (e.detail) { b.style.setProperty('--t', e.detail + 's'); void b.offsetWidth; b.classList.add('busy'); } });
