@@ -583,29 +583,32 @@
   }
   /* phones held upright: the 3D scene gets about half of the first page or more, and the logo and words below it are smaller to make room. Each height leaves just enough space for the words */
   @media (max-width: 760px) and (max-aspect-ratio: 1/1) {
-    .letter { --scene: min(55cqh, 100cqh - 362px); }
+    .letter { --scene: min(58cqh, 100cqh - 340px); }
     .letter .scene-top { height: var(--scene); }
     .letter .pad { padding-top: calc(var(--scene) + 1.6cqh - 58px); }
-    .letter .hi { font-size: 19px; }
-    .letter h1 img { width: min(48cqw, 25cqh); margin: .4cqh 0 1.2cqh -1cqw; }
+    /* "Hi, I'm" and the logo share one line: the greeting is as big as the logo's own lettering and sits on the same baseline */
+    .letter .pad { display: grid; grid-template-columns: auto 1fr; align-content: start; }
+    .letter .pad > * { grid-column: 1 / -1; } .letter .cta { justify-self: start; }
+    .letter .pad > .hi { --logo: min(48cqw, 25cqh); grid-column: 1; align-self: end; font-size: calc(var(--logo) * .19); margin-bottom: calc(var(--logo) * .1); white-space: nowrap; }
+    .letter .pad > h1 { grid-column: 2; }
+    .letter h1 img { display: block; width: min(48cqw, 25cqh); margin: .4cqh 0 1.2cqh; }
     .letter .dek { max-width: none; font-size: 15.5px; line-height: 1.36; }
     .letter .rule { margin: 1.5cqh 0; height: 2px; }
     .letter .body { max-width: none; font-size: 13.5px; line-height: 1.45; }
     .letter .cta { margin-top: .8cqh; padding: 10px 0; font-size: 15px; }
   }
   @media (max-width: 760px) and (max-aspect-ratio: 1/1) and (max-height: 720px) {
-    .letter { --scene: max(40cqh, min(49cqh, 100cqh - 326px)); }
-    .letter .hi { font-size: 18px; }
+    .letter { --scene: max(40cqh, min(53cqh, 100cqh - 304px)); }
     .letter .dek { font-size: 15px; }
     .letter .rule { margin: 1.2cqh 0; }
     .letter .body { font-size: 13px; }
   }
   /* short and wide phones (iPhone Duo, Galaxy Z Fold 8): the words fit on two lines, so the scene gets even more */
   @media (min-width: 440px) and (max-width: 760px) and (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
-    .letter { --scene: max(46cqh, min(64cqh, 100cqh - 258px - env(safe-area-inset-bottom))); }
+    .letter { --scene: max(46cqh, min(66cqh, 100cqh - 238px - env(safe-area-inset-bottom))); }
     .letter .pad { padding-top: calc(var(--scene) + 8px - 58px); bottom: calc(16px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
-    .letter .hi { font-size: 18px; }
-    .letter h1 img { width: min(34cqw, 176px); margin: 2px 0 6px -1cqw; }
+    .letter .pad > .hi { --logo: min(34cqw, 176px); }
+    .letter h1 img { width: min(34cqw, 176px); margin: 2px 0 6px; }
     .letter .dek { font-size: 15px; }
     .letter .rule { margin: 8px 0; }
     .letter .body { font-size: 13px; }
